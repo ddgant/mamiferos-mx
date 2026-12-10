@@ -1,0 +1,61 @@
+@startuml
+!include comun.iuml
+hide empty members
+skinparam classAttributeIconSize 0
+package "etl" {
+  class ETLPipeline {
+    - sqlitePath : Path
+    - outDir : Path
+    + run() : dict
+    - clasificarOrigen(proc, fuente, inst) : Series
+    - clasificarPaisaje(usv) : Series
+    - separarNombres(especie, textos) : tuple
+  }
+}
+package "src" {
+  class DashApp {
+    + layout : Div
+    + server : Flask
+  }
+  class DataRepository {
+    - hechos : DataFrame
+    - especies : DataFrame
+    - estados : DataFrame
+    + cargar() : tuple
+    + aplicarFiltros(df, f, excluir) : DataFrame
+    + resumen(df) : dict
+  }
+  class FilterState {
+    taxon : dict
+    estado : int
+    anios : int[2]
+    origen : int
+    riesgo : dict
+    endemicas : bool
+  }
+  class CallbackController {
+    + actualizarFiltros(evento) : FilterState
+    + renderPanel(f, metrica, modo) : Figure[4]
+    + renderOlvidadas(f, sp) : Figure
+    + renderFicha(sp) : Div
+  }
+  class FigureFactory {
+    + sunburstTaxonomia(df, f) : Figure
+    + mapaHex(df, estados, metrica, sel) : Figure
+    + matrizRiesgo(df, sel) : Figure
+    + dispersionOlvidadas(t, sp) : Figure
+    + flujoOrigen(df, f, modo) : Figure
+  }
+  class Theme {
+    + paleta : dict
+    + plantilla : Template
+  }
+}
+ETLPipeline ..> DataRepository : produces Parquet for
+DashApp *-- "1" CallbackController
+DashApp *-- "1" DataRepository
+CallbackController --> "1" FilterState : mutates >
+CallbackController --> "1" DataRepository : queries >
+CallbackController --> "1" FigureFactory : invokes >
+FigureFactory ..> Theme : uses
+@enduml

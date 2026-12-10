@@ -1,0 +1,22 @@
+@startuml
+!include comun.iuml
+node "Offline (developer machine)" {
+  database "SNIB mamiferos.sqlite\n(2.07 GB, 1,000,085 rows)" as RAW
+  component "etl/etl.py\n(pandas)" as ETL
+  artifact "data/processed/*.parquet\n(264 KB)" as PQ
+}
+cloud "GitHub" {
+  artifact "Repository\n(code + Parquet + assets)" as GH
+}
+node "Render (free web service)" {
+  component "gunicorn\n(1 worker, 8 threads)" as GU
+  component "Flask + Dash app\n(callbacks, in-memory star schema)" as APP
+}
+actor "Visitor\n(browser / kiosk)" as U
+RAW --> ETL : read 22 columns
+ETL --> PQ : star schema
+PQ --> GH : git push
+GH --> GU : auto build & deploy
+GU --> APP
+U --> APP : HTTPS (JSON callbacks)
+@enduml

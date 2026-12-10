@@ -1,0 +1,36 @@
+@startuml
+!include comun.iuml
+|Visitor|
+start
+:Open panel URL;
+|Browser (Dash renderer)|
+:Request layout;
+|Server (Dash / Flask)|
+:Load Parquet into memory (cached once);
+:Build layout + initial figures;
+|Browser (Dash renderer)|
+:Render hero and five chapters;
+|Visitor|
+repeat
+  :Click a segment, hexagon, cell,\nchip, slider or origin option;
+  |Browser (Dash renderer)|
+  :Send event (clickData / value);
+  |Server (Dash / Flask)|
+  :actualizar_filtros: translate event\ninto new FilterState;
+  if (Reset or chip removed?) then (yes)
+    :Clear that dimension;
+  else (no)
+    :Toggle / set dimension;
+  endif
+  :Store FilterState (dcc.Store);
+  :For each view, apply all filters\nexcept its own (cross-filter);
+  :Rebuild figures, KPIs,\nnarrative sentences and table;
+  |Browser (Dash renderer)|
+  :Repaint views and filter chips;
+  |Visitor|
+  :Read updated insight;
+repeat while (Keep exploring?) is (yes)
+->no;
+:Follow call to action (NaturaLista);
+stop
+@enduml

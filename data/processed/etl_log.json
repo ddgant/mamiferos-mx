@@ -1,0 +1,15 @@
+{
+  "01_registros_snib_total": 1000085,
+  "02_registros_en_mexico": 626675,
+  "03_sin_fosiles": 617216,
+  "04_con_especie_valida": 587906,
+  "04b_sin_subgeneros": 587769,
+  "05_especies_exoticas_excluidas": 37,
+  "05_registros_nativos": 580467,
+  "06_registros_sin_anio": 46769,
+  "07_especies_nativas": 640,
+  "08_especies_endemicas": 190,
+  "09_especies_en_nom059": 236,
+  "10_filas_fact": 92986,
+  "11_registros_en_fact": 580467
+}

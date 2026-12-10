@@ -1,0 +1,37 @@
+@startuml
+!include comun.iuml
+left to right direction
+actor "Visitor" as V
+actor "Data Maintainer" as M
+rectangle "System: Cuando cae la noche (Dash panel)" {
+  usecase "Read the narrative" as UC0
+  usecase "Explore by taxonomy" as UC1
+  usecase "Filter by state" as UC2
+  usecase "Filter by risk category" as UC3
+  usecase "Filter by period / origin" as UC4
+  usecase "Inspect a species\n(field card)" as UC5
+  usecase "Export species table" as UC6
+  usecase "Clear filters" as UC7
+  usecase "Update cross-filtered views" as UCX
+  usecase "Open species in NaturaLista" as UCN
+  usecase "Refresh data (ETL)" as UC8
+  usecase "Deploy panel" as UC9
+}
+V --> UC0
+V --> UC1
+V --> UC2
+V --> UC3
+V --> UC4
+V --> UC5
+V --> UC6
+V --> UC7
+UC1 ..> UCX : <<include>>
+UC2 ..> UCX : <<include>>
+UC3 ..> UCX : <<include>>
+UC4 ..> UCX : <<include>>
+UC7 ..> UCX : <<include>>
+UCN ..> UC5 : <<extend>>
+M --> UC8
+M --> UC9
+UC9 ..> UC8 : <<include>>
+@enduml

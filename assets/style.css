@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Cuando cae la noche · sistema visual
+   Concepto: el cuadro de una cámara trampa nocturna. Fondo de noche en selva,
+   texto color luna, y un solo acento: el brillo de ojos (eyeshine) ámbar.
+   ========================================================================== */
+:root {
+  --noche: #0E1B1E;
+  --sotobosque: #16282B;
+  --musgo: #2A3F41;
+  --luna: #E8E4D8;
+  --niebla: #9AABA6;
+  --ojo: #F2B33D;
+  --brasa: #E08440;
+  --agua: #62B8A6;
+  --f-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --f-texto: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --f-datos: "JetBrains Mono", ui-monospace, monospace;
+  --radio: 14px;
+  --ancho: 1320px;
+  /* Tematización de los componentes nativos de Dash 4 (dropdown, slider, inputs) */
+  --Dash-Fill-Interactive-Strong: var(--agua);
+  --Dash-Fill-Interactive-Weak: rgba(98,184,166,.16);
+  --Dash-Fill-Inverse-Strong: var(--sotobosque);
+  --Dash-Fill-Primary-Hover: rgba(98,184,166,.22);
+  --Dash-Fill-Primary-Active: rgba(98,184,166,.32);
+  --Dash-Fill-Disabled: var(--musgo);
+  --Dash-Text-Strong: var(--luna);
+  --Dash-Text-Primary: var(--luna);
+  --Dash-Text-Weak: var(--niebla);
+  --Dash-Text-Disabled: #5f716d;
+  --Dash-Stroke-Strong: var(--musgo);
+  --Dash-Stroke-Weak: var(--musgo);
+  --Dash-Shading-Weak: rgba(0,0,0,.25);
+  --Dash-Shading-Strong: rgba(0,0,0,.5);
+  --Dash-Tooltip-Background-Color: var(--noche);
+  --Dash-Tooltip-Border-Color: var(--musgo);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--noche); color: var(--luna);
+  font-family: var(--f-texto); font-size: 17px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--ojo); }
+:focus-visible { outline: 2px solid var(--ojo); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------------------------------------------------------------- Hero: el visor */
+.hero { padding: 20px; }
+.visor {
+  position: relative; max-width: var(--ancho); margin: 0 auto; min-height: 86vh;
+  padding: clamp(28px, 6vw, 88px) clamp(24px, 6vw, 96px) 40px;
+  display: flex; flex-direction: column; justify-content: center;
+  background:
+    radial-gradient(ellipse 60% 50% at 78% 28%, rgba(23,160,140,.10), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 10% 100%, rgba(42,63,65,.55), transparent 70%),
+    var(--noche);
+  border-radius: 6px; overflow: hidden;
+}
+.visor::after { /* grano de sensor nocturno */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07;
+  background-image: repeating-radial-gradient(circle at 17% 32%, #fff 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+.esquina { position: absolute; width: 34px; height: 34px; border-color: rgba(232,228,216,.55); border-style: solid; border-width: 0; }
+.esquina.tl { top: 14px; left: 14px; border-top-width: 2px; border-left-width: 2px; }
+.esquina.tr { top: 14px; right: 14px; border-top-width: 2px; border-right-width: 2px; }
+.esquina.bl { bottom: 14px; left: 14px; border-bottom-width: 2px; border-left-width: 2px; }
+.esquina.br { bottom: 14px; right: 14px; border-bottom-width: 2px; border-right-width: 2px; }
+.hud {
+  position: absolute; left: 44px; right: 44px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  font-family: var(--f-datos); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--niebla);
+}
+.hud-top { top: 26px; }
+.hud-bottom { bottom: 26px; align-items: baseline; }
+.hud-bottom b { color: var(--luna); font-size: 1.05rem; font-weight: 600; }
+.rec { color: var(--ojo); animation: parpadeo 1.6s steps(2, start) infinite; }
+.bajar { color: var(--ojo); text-decoration: none; border-bottom: 1px dotted var(--ojo); }
+
+/* La firma: dos ojos que brillan y parpadean en la oscuridad */
+.ojos { position: absolute; top: 24%; right: 16%; display: flex; gap: 22px; }
+.ojo {
+  width: 14px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #FFE7A8 0 18%, var(--ojo) 45%, rgba(242,179,61,0) 75%);
+  box-shadow: 0 0 18px 6px rgba(242,179,61,.35), 0 0 60px 18px rgba(242,179,61,.10);
+  animation: mirar 7s ease-in-out infinite;
+}
+@keyframes mirar { 0%, 44%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.08); } }
+@keyframes parpadeo { to { visibility: hidden; } }
+
+.visor h1 {
+  font-family: var(--f-display); font-weight: 800; font-size: clamp(2.7rem, 7vw, 6rem);
+  line-height: .95; letter-spacing: -.035em; margin: 0 0 28px; max-width: 13ch;
+  font-variation-settings: "opsz" 96;
+}
+.lead { max-width: 52ch; font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: var(--luna); opacity: .88; margin: 0 0 56px; }
+
+/* ---------------------------------------------------------------- Barra de contexto */
+.contexto {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 12px max(20px, calc((100vw - var(--ancho)) / 2 + 20px));
+  background: rgba(14,27,30,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--musgo);
+}
+.contexto-label { font-family: var(--f-datos); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--niebla); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+.chip {
+  font: 600 .85rem var(--f-texto); color: var(--noche); background: var(--luna); border: 0; border-radius: 999px;
+  padding: 5px 12px; cursor: pointer;
+}
+.chip:hover { background: var(--ojo); }
+.chip-vacio { font-size: .9rem; color: var(--niebla); }
+.switch label { font-size: .9rem; color: var(--luna); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.switch input { accent-color: var(--agua); width: 16px; height: 16px; }
+.btn-reset {
+  font: 600 .85rem var(--f-texto); color: var(--luna); background: transparent; border: 1px solid var(--musgo);
+  border-radius: 999px; padding: 6px 14px; cursor: pointer;
+}
+.btn-reset:hover { border-color: var(--luna); }
+
+/* ---------------------------------------------------------------- Rejilla principal */
+.rejilla {
+  max-width: var(--ancho); margin: 0 auto; padding: 28px 20px 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start;
+}
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--musgo); border-radius: var(--radio); overflow: hidden; }
+.kpi { background: var(--sotobosque); padding: 16px 18px; display: flex; flex-direction: column; }
+.kpi-valor { font-family: var(--f-display); font-weight: 700; font-size: 2rem; line-height: 1.1; letter-spacing: -.02em; }
+.kpi-etiqueta { font-family: var(--f-datos); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--niebla); }
+
+.capitulo { padding: 64px 0 8px; border-bottom: 1px solid var(--musgo); scroll-margin-top: 64px; }
+.eyebrow {
+  font-family: var(--f-datos); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ojo); margin: 0 0 10px;
+}
+.capitulo h2, .cierre h2 {
+  font-family: var(--f-display); font-weight: 700; font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  line-height: 1.08; letter-spacing: -.02em; margin: 0 0 14px; max-width: 24ch;
+}
+.intro { color: var(--niebla); max-width: 62ch; margin: 0 0 14px; }
+.hallazgo {
+  border-left: 3px solid var(--ojo); padding: 4px 0 4px 16px; margin: 0 0 20px; max-width: 66ch;
+  font-size: 1.08rem; color: var(--luna);
+}
+.hallazgo:empty { display: none; }
+.pista { font-family: var(--f-datos); font-size: .76rem; color: var(--niebla); margin: 10px 0 24px; }
+.pista::before { content: "↳ "; color: var(--ojo); }
+.grafica { background: var(--sotobosque); border-radius: var(--radio); padding: 10px; }
+.leyenda-codigos { font-family: var(--f-datos); font-size: .72rem; color: var(--niebla); margin: 8px 0 0; }
+
+/* Controles segmentados */
+.segmentos { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin: 0 0 12px; background: var(--sotobosque); border-radius: 999px; }
+.segmentos label {
+  position: relative; padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: .9rem; color: var(--niebla);
+}
+.segmentos input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+.segmentos label:has(input:checked) { background: var(--luna); color: var(--noche); font-weight: 700; }
+.segmentos label:has(input:focus-visible) { outline: 2px solid var(--ojo); outline-offset: 2px; }
+
+.buscador { margin-top: 16px; max-width: 520px; }
+.origen-wrap { margin-top: 14px; }
+.origen-wrap > label { display: block; font-family: var(--f-datos); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--niebla); margin-bottom: 6px; }
+.origenes { border-radius: 18px; }
+.punto { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+.punto.o0 { background: #17A08C; } .punto.o1 { background: #CC8A18; } .punto.o2 { background: #7B83DE; }
+.punto.o3 { background: #DB5F8E; } .punto.o4 { background: #9AA33E; }
+.buscador label, .slider-wrap label {
+  display: block; font-family: var(--f-datos); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--niebla); margin-bottom: 6px;
+}
+.slider-wrap { margin-top: 16px; padding: 0 6px; }
+.dash-slider-mark { color: var(--niebla); font-family: var(--f-datos); font-size: .72rem; }
+.dash-range-slider-input { font-family: var(--f-datos); background: var(--sotobosque); color: var(--luna); border: 1px solid var(--musgo); border-radius: 8px; }
+.dash-dropdown { background: var(--sotobosque); color: var(--luna); border-color: var(--musgo); }
+
+/* ---------------------------------------------------------------- Ficha de campo */
+.ficha {
+  position: sticky; top: 76px; background: var(--sotobosque); border-radius: var(--radio); padding: 22px 22px 18px;
+  border: 1px solid var(--musgo); max-height: calc(100vh - 96px); overflow-y: auto;
+}
+.ficha-nombre { font-family: var(--f-display); font-weight: 700; font-size: 1.7rem; line-height: 1.05; letter-spacing: -.02em; margin: 0 0 4px; }
+.ficha-cientifico { margin: 0; color: var(--luna); }
+.ficha-taxo, .ficha-leyenda { font-family: var(--f-datos); font-size: .72rem; color: var(--niebla); margin: 4px 0 10px; }
+.ficha-originarios { font-size: .9rem; color: var(--niebla); margin: 0 0 10px; }
+.ficha-originarios span { color: var(--luna); }
+.insignias { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+.insignia { font-size: .78rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--musgo); color: var(--luna); }
+.insignia.endemica { background: var(--agua); color: var(--noche); border-color: var(--agua); font-weight: 700; }
+.insignia.nom { border-color: var(--brasa); color: #F6B27A; }
+.ficha-datos { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0 0 8px; font-size: .92rem; }
+.ficha-datos dt { color: var(--niebla); }
+.ficha-datos dd { margin: 0; font-family: var(--f-datos); text-align: right; }
+.ficha-sub { font-family: var(--f-datos); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--niebla); margin: 16px 0 4px; }
+.ficha-estados { margin: 0; padding-left: 20px; font-size: .92rem; }
+.ficha-link { display: inline-block; margin-top: 14px; font-weight: 700; text-decoration: none; }
+
+/* ---------------------------------------------------------------- Cierre */
+.cierre { padding: 72px 0 56px; }
+.cierre h2 { font-size: clamp(2rem, 4.4vw, 3.4rem); max-width: 16ch; }
+.cta {
+  display: inline-block; margin-top: 8px; padding: 14px 22px; border-radius: 999px; background: var(--ojo); color: var(--noche);
+  font-weight: 700; text-decoration: none; box-shadow: 0 0 34px rgba(242,179,61,.28);
+}
+.cta:hover { box-shadow: 0 0 48px rgba(242,179,61,.45); }
+.datos { margin: 0 0 56px; }
+.datos summary { cursor: pointer; font-family: var(--f-datos); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--niebla); margin-bottom: 12px; }
+.datos .dash-spreadsheet-container .dash-spreadsheet-inner input { color: var(--luna) !important; }
+.export { background: var(--sotobosque); color: var(--luna); border: 1px solid var(--musgo); border-radius: 999px; padding: 5px 12px; margin-bottom: 8px; cursor: pointer; }
+
+.pie { max-width: var(--ancho); margin: 0 auto; padding: 24px 20px 48px; font-size: .82rem; color: var(--niebla); border-top: 1px solid var(--musgo); }
+
+/* ---------------------------------------------------------------- Responsivo y accesibilidad */
+@media (max-width: 1020px) {
+  .rejilla { grid-template-columns: 1fr; }
+  .ficha { position: static; max-height: none; order: -1; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .ojos { right: 10%; top: 16%; }
+}
+@media (max-width: 560px) {
+  .hud { left: 24px; right: 24px; font-size: .66rem; }
+  .visor { min-height: 92vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ojo, .rec { animation: none; }
+  html { scroll-behavior: auto; }
+}
