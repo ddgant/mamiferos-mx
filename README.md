@@ -1,59 +1,58 @@
 # Lo que no vemos al cerrar los ojos por México
 
-**Panel en línea:** <https://mamiferos-mx-9irw.onrender.com>
+**Online panel:** <https://mamiferos-mx-9irw.onrender.com>
 
-Panel narrativo e interactivo en **Dash** sobre los mamíferos de México, construido con el corte 2026-03-01 de la base de ejemplares del **SNIB-CONABIO**.
+Narrative, interactive **Dash** panel about the mammals of Mexico, built on the March 2026 cut of the **SNIB–CONABIO** mammal specimen database (1,000,085 records). The panel interface is in Spanish; the documentation is in English.
 
-- **Público:** jóvenes de 18 a 29 años que no estudian biología (campaña hipotética de CONABIO + kiosko de museo).
-- **Historia:** 5 capítulos: ¿Quiénes son? → ¿Dónde viven? → ¿Cuáles están en riesgo? → Los que casi nadie ha visto → ¿Quién los está mirando? → Llamado a NaturaLista.
-- **Interactividad a nivel de datos:** un solo estado de filtros (`dcc.Store`) con *cross-filtering*. Cada clic (taxón, estado, celda de riesgo, origen, periodo) vuelve a consultar los datos de **todas** las vistas.
+- **Author:** Diego De Gante Pérez · 2309067@upy.edu.mx
+- **Course:** Visual Modelling, 9th term · Universidad Politécnica de Yucatán · Professor Victor Alejandro Ortiz Santiago
+- **Audience:** the course professor, a data engineer learning about Mexico's mammal fauna.
+- **Story:** 5 chapters: Who are they? → Where do they live? → Which are at risk? → The ones almost nobody has seen → Who is watching them? → call to action (NaturaLista).
+- **Data-level interactivity:** a single filter state (`dcc.Store`) with cross-filtering. Every click (taxon, state, risk cell, origin, period) re-queries the data behind **all** views.
 
-Guía paso a paso (local, Google Colab y Render): **[GUIA_EJECUCION.md](GUIA_EJECUCION.md)**. Notebook de entrega (reproduce todo y muestra el panel en Colab): `notebooks/Entrega_Mamiferos_MX.ipynb`.
+## Documentation and notebook
 
-## Correr en local
+- `docs/documentacion_en.pdf`: requirements, objectives, UML design, data architecture, tests and project memory (LaTeX source in `docs/documentacion_en.tex`).
+- `notebooks/Mamiferos_MX_Notebook.ipynb`: reproduces the whole project on Google Colab (download, profiling, ETL, findings, tests) and shows the panel inside the notebook. In Colab: *File → Upload notebook*, then *Runtime → Run all*.
+
+## Run locally
 
 ```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-python app.py                                          # http://localhost:8050
-pytest -v                                              # matriz de pruebas TC-01…TC-15
+python app.py                        # http://localhost:8050
+pytest -v                            # 15 tests
 ```
 
-Los datos procesados (`data/processed/*.parquet`, 264 KB) ya vienen en el repo. No hace falta descargar los 2 GB para correr el panel.
+The processed data (`data/processed/*.parquet`, 264 KB) is included, so the 2 GB source is not needed to run the panel.
 
-## Regenerar los datos (opcional)
+## Rebuild the data (optional)
 
 ```bash
-bash etl/descargar.sh          # descarga el zip del SNIB en data/raw/
-python etl/etl.py              # escribe data/processed/ y etl_log.json
+bash etl/descargar.sh                # downloads the SNIB zip into data/raw/
+python etl/etl.py                    # writes data/processed/ and etl_log.json
 ```
 
-## Publicar en línea (Render, gratis)
+## Deployment
 
-1. Sube esta carpeta a un repositorio **público** de GitHub:
-   ```bash
-   git remote add origin https://github.com/<tu-usuario>/mamiferos-mx.git
-   git push -u origin main
-   ```
-2. Entra a <https://render.com> → **New +** → **Blueprint** → elige el repositorio. Render lee `render.yaml` y crea el servicio.
-   *(Otra opción: **New + → Web Service**, con Build `pip install -r requirements.txt` y Start `gunicorn app:server --workers 1 --threads 8 --timeout 60 --bind 0.0.0.0:$PORT`.)*
-3. Espera a que termine el build (unos 3 a 5 min). La URL queda como `https://mamiferos-mx.onrender.com`.
-4. En el plan gratuito el servicio se duerme tras 15 min sin visitas: **ábrelo un minuto antes de presentar**.
+Deployed on Render (free plan) from `render.yaml`: build `pip install -r requirements.txt`, start `gunicorn app:server --workers 1 --threads 8 --timeout 60 --bind 0.0.0.0:$PORT`. The free service sleeps after 15 minutes without traffic and takes about a minute to wake up.
 
-## Estructura
+## Structure
 
 ```
-app.py                 punto de entrada (server = app.server)
-etl/etl.py             extracción, limpieza y modelo estrella
-src/data.py            carga y filtrado cruzado
-src/figures.py         una función por visualización
-src/layout.py          estructura narrativa
-src/callbacks.py       interacción y textos dinámicos
-src/theme.py           paleta, tipografías, plantilla Plotly
-assets/                CSS y fuentes auto-hospedadas
-tests/test_panel.py    pruebas
-docs/                  documentación ES/EN (documentacion_es / documentacion_en, PDF + LaTeX), diagramas UML, capturas, guía de presentación
-notebooks/             Entrega_Mamiferos_MX.ipynb (proyecto completo + panel inline en Colab)
+app.py                 entry point (server = app.server)
+etl/etl.py             extraction, cleaning and star schema
+data/processed/        fact_registros, dim_especie, dim_estado (.parquet) + etl_log.json
+src/data.py            loading and cross-filtering
+src/figures.py         one function per visualization
+src/layout.py          narrative structure
+src/callbacks.py       interaction and dynamic texts
+src/theme.py           palette, typefaces, Plotly template
+assets/                CSS and self-hosted fonts
+tests/test_panel.py    tests TC-01..TC-15
+docs/                  documentation (PDF + LaTeX), UML diagrams, screenshots
+notebooks/             Mamiferos_MX_Notebook.ipynb
 ```
 
-Datos: CONABIO (2026), SNIB, ejemplares de mamíferos, corte 2026-03-01. Licencias por proyecto en `mamiferoslicencia.csv` del zip original.
+Data: CONABIO (2026), SNIB, mammal specimens, 2026-03-01 cut. Per-project licenses are listed in `mamiferoslicencia.csv` inside the original zip.

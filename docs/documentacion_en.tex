@@ -368,7 +368,7 @@ mamiferos-mx/
   src/theme.py         palette, fonts, Plotly template
   assets/              style.css, self-hosted fonts
   tests/test_panel.py  tests TC-01..TC-15
-  notebooks/           Entrega_Mamiferos_MX.ipynb
+  notebooks/           Mamiferos_MX_Notebook.ipynb
   requirements.txt  Procfile  render.yaml
 \end{lstlisting}
 
@@ -382,7 +382,7 @@ The panel uses Dash~4.5.2 and Plotly~7.2.0~\cite{dash}. Four callbacks implement
 \caption{Interface (in Spanish, for the target audience). Top left: cover (camera-trap frame). Top right: panel filtered by \textit{Chiroptera} and Yucatán, with chips and field card. Bottom: chapter~2 (hexagonal map) and chapter~4 (zone of silence).}\label{fig:capturas}\end{figure*}
 
 \subsection{Deployment}
-The repository includes a Render blueprint (\texttt{render.yaml}) and a \texttt{Procfile}: it is built with \texttt{pip install -r requirements.txt} and started with \texttt{gunicorn app:server --workers 1 --threads 8}. Public URL: \url{https://mamiferos-mx-9irw.onrender.com}; code: \url{https://github.com/ddgant/mamiferos-mx}. On the free plan the service is suspended after 15 minutes without traffic and takes about a minute to wake up~\cite{render}, so it should be opened before the presentation. In addition, the delivery notebook \texttt{notebooks/Entrega\_Mamiferos\_MX.ipynb} reproduces the whole project on Google Colab (SNIB download, profiling, ETL, findings, chart preview, tests) and launches the interactive panel inside the notebook itself. Optionally it generates a temporary public URL through a tunnel, which only lives while the Colab session is active and therefore does not replace the permanent URL.
+The repository includes a Render blueprint (\texttt{render.yaml}) and a \texttt{Procfile}: it is built with \texttt{pip install -r requirements.txt} and started with \texttt{gunicorn app:server --workers 1 --threads 8}. Public URL: \url{https://mamiferos-mx-9irw.onrender.com}; code: \url{https://github.com/ddgant/mamiferos-mx}. On the free plan the service is suspended after 15 minutes without traffic and takes about a minute to wake up~\cite{render}, so it should be opened before the presentation. In addition, the delivery notebook \texttt{notebooks/Mamiferos\_MX\_Notebook.ipynb} reproduces the whole project on Google Colab (SNIB download, profiling, ETL, findings, chart preview, tests) and launches the interactive panel inside the notebook itself. Optionally it generates a temporary public URL through a tunnel, which only lives while the Colab session is active and therefore does not replace the permanent URL.
 
 %=====================================================================
 \section{Tests}
