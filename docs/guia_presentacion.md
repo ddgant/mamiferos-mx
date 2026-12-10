@@ -8,10 +8,10 @@
 ## Guion (≈5 min)
 
 **0:00–0:40 · Escenario y objetivo.**
-"El cliente hipotético es el área de comunicación de CONABIO. Quiere que jóvenes de 18 a 29 años, que no estudian biología, se interesen por los mamíferos de México y suban observaciones a NaturaLista. El objetivo: que en menos de 5 minutos el usuario se lleve cuatro ideas: casi todos son roedores y murciélagos, 3 de cada 10 sólo viven aquí, hay especies protegidas que nadie ha visto en décadas, y hoy la gente común produce la mayoría de los registros."
+"El panel se llama *Lo que no vemos al cerrar los ojos por México*. Como no se especificó un público, tomé como público a usted, profesor: un ingeniero en datos que está aprendiendo sobre la fauna de mamíferos de México. Por eso cada número del panel se recalcula con los filtros y se puede revisar en la tabla. El objetivo es que en menos de 5 minutos se lleve cuatro ideas: casi todos son roedores y murciélagos, 3 de cada 10 sólo viven aquí, hay especies protegidas que nadie ha registrado en décadas, y hoy la gente común produce la mayoría de los registros."
 
 **0:40–1:10 · Diseño.** (en el hero)
-"Como casi todos son nocturnos, el panel imita el cuadro de una cámara trampa: los ojos que brillan son el *eyeshine*. El ámbar es el único acento y significa 'los ojos que miran', por eso también es el color de la ciencia ciudadana y del botón final. Tipografías: Bricolage para titulares; Atkinson Hyperlegible, diseñada para baja visión, para leer en un kiosko; y una monoespaciada que imita el sello de tiempo de la cámara. La paleta la validé para daltonismo."
+"Como casi todos son nocturnos, el panel imita el cuadro de una cámara trampa: los ojos que brillan son el *eyeshine*. El ámbar es el único acento y significa 'los ojos que miran', por eso también es el color de la ciencia ciudadana y del botón final. Tipografías: Bricolage para titulares; Atkinson Hyperlegible, diseñada para baja visión, para leer bien en el proyector; y una monoespaciada que imita el sello de tiempo de la cámara. El nombre juega con la misma idea: lo que no vemos es lo que pasa de noche."
 
 **1:10–3:30 · Demo de la historia + interactividad.** (un clic por capítulo)
 1. Cap. 1: toca **Chiroptera**. "Mira la barra de arriba: el filtro aplica a todo el panel. El texto amarillo se reescribe con los datos."
@@ -23,7 +23,7 @@
 **3:30–4:40 · Arquitectura.** (muestra la Fig. 6 del documento o el árbol del repo)
 "El SQLite del SNIB pesa 2 GB y tiene un millón de filas. Un ETL en pandas lo filtra a México, quita fósiles y exóticas y lo agrega en un modelo estrella de 264 KB: una tabla de hechos de 93 mil filas (especie × estado × año × origen × paisaje) y dos dimensiones. Eso va en el repo y Render lo sirve con gunicorn. En el servidor hay un solo `dcc.Store` con el estado de filtros. Cada gráfica pide los datos con todos los filtros **menos el suyo**, que es el patrón de cross-filtering: por eso puedo seleccionar Oaxaca y el mapa me sigue dejando cambiar de estado."
 
-**4:40–5:00 · Cierre.** "15 pruebas automatizadas pasan; filtrar tarda 10 ms y redibujar todo, 150 ms. La memoria del proyecto documenta lo que no funcionó, por ejemplo, el clic en el área apilada, que cambié por un selector."
+**4:40–5:00 · Cierre.** "Las 15 pruebas automatizadas pasan y filtrar tarda unos 10 ms. Todo el proceso se puede reproducir en el notebook de entrega, desde la descarga del SNIB hasta el panel."
 
 ## Modificaciones en vivo probables (chuleta)
 

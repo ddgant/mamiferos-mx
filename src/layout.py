@@ -40,7 +40,7 @@ def construir() -> html.Div:
             html.Span("SNIB · CONABIO · CORTE 2026-03-01"),
         ]),
         html.Div(className="ojos", **{"aria-hidden": "true"}, children=[html.Span(className="ojo"), html.Span(className="ojo")]),
-        html.H1(["Cuando cae la noche,", html.Br(), "México despierta."]),
+        html.H1(["Lo que no vemos", html.Br(), "al cerrar los ojos", html.Br(), "por México"]),
         html.P(className="lead", children=(
             "Casi todos nuestros mamíferos son pequeños, nocturnos y difíciles de ver. "
             f"Este panel reúne {r['registros']:,} registros de {r['especies']} especies nativas para contarte quiénes son, "

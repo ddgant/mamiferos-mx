@@ -1,5 +1,5 @@
 % =====================================================================
-%  Documentación del proyecto — "Cuando cae la noche" (Mamíferos de México)
+%  Documentación del proyecto — "Lo que no vemos al cerrar los ojos por México"
 %  Compila en Overleaf con pdfLaTeX (recomendado) o con LuaLaTeX.
 % =====================================================================
 \documentclass[10pt,letterpaper,twocolumn]{article}
@@ -52,10 +52,11 @@
 
 \twocolumn[{%
 \begin{center}
-{\LARGE\bfseries ``Cuando cae la noche'': panel narrativo con filtrado cruzado en Dash\\[2pt] sobre los mamíferos de México a partir del SNIB--CONABIO\par}
+{\LARGE\bfseries ``Lo que no vemos al cerrar los ojos por México'':\\[2pt] panel narrativo con filtrado cruzado en Dash\\[2pt] sobre los mamíferos de México a partir del SNIB--CONABIO\par}
 \vspace{12pt}
 {\large Diego De Gante Pérez}\\[2pt]
-\textit{Ingeniería en Datos}\\
+\textit{Ingeniería en Datos · Visual Modelling, 9.º cuatrimestre}\\
+\textit{Profesor: Victor Alejandro Ortiz Santiago}\\
 \textit{Universidad Politécnica de Yucatán}\\
 \textit{Km. 4.5. Carretera Mérida -- Tetiz}\\
 \textit{Tablaje Catastral 4448. CP 97357}\\
@@ -64,22 +65,22 @@
 \end{center}
 \vspace{10pt}}]
 
-\noindent\textbf{\textit{Resumen}---México alberga una de las faunas de mamíferos más ricas del planeta; sin embargo, los animales que la gente reconoce (jaguares, venados, monos) son una minoría. La mayoría de los mamíferos mexicanos son roedores y murciélagos pequeños y nocturnos que casi nadie ve, y muchos de ellos llevan décadas sin registrarse. Este trabajo presenta \textit{Cuando cae la noche}, un panel interactivo construido con Plotly Dash sobre el corte de marzo de 2026 de la base de ejemplares de mamíferos del Sistema Nacional de Información sobre Biodiversidad (SNIB--CONABIO, 1\,000\,085 registros). Se definió un escenario de divulgación hipotético con un público joven no especializado y un objetivo de comunicación medible; de él se derivaron diez requerimientos funcionales y ocho no funcionales, trazados a una narrativa de cinco capítulos que termina con un llamado a la ciencia ciudadana. Un proceso ETL reproducible reduce el SQLite de 2.07~GB a un modelo estrella de 264~KB (640 especies nativas, 580\,467 registros). Los cinco elementos visuales comparten un único estado de filtros, de modo que cualquier selección vuelve a consultar los datos de todas las demás vistas. Se ejecutó una matriz de quince casos de prueba (todos aprobados; filtrado p95 = 9.6~ms) y se documenta una memoria retrospectiva de las decisiones tomadas.}
+\noindent\textbf{\textit{Resumen}---Según el resumen de los metadatos de la base de ejemplares de mamíferos del SNIB, México es el país con más especies registradas en esa base: 690 de las 1\,244 especies que reúne de 31 países~\cite{snib}. Sin embargo, los mamíferos que la gente reconoce (jaguares, venados, monos) son una minoría: según el análisis de los datos, la mayoría son roedores y murciélagos, pequeños y nocturnos, que casi nadie ve, y varias especies llevan años sin registrarse. Este trabajo presenta \textit{Lo que no vemos al cerrar los ojos por México}, un panel interactivo construido con Plotly Dash sobre el corte de marzo de 2026 de la base de ejemplares de mamíferos del Sistema Nacional de Información sobre Biodiversidad (SNIB--CONABIO, 1\,000\,085 registros). La información se organiza en una narrativa de cinco capítulos que termina con una invitación a la ciencia ciudadana. Un proceso ETL reproducible reduce el SQLite de 2.07~GB a un modelo estrella de 264~KB (640 especies nativas, 580\,467 registros). Los cinco elementos visuales comparten un único estado de filtros, de modo que cualquier selección vuelve a consultar los datos de todas las demás vistas. Además, se escribieron quince pruebas automatizadas que revisan los datos y la interacción.}
 
 \vspace{4pt}
 \noindent\textbf{\textit{Palabras clave}---visualización de datos, storytelling, Plotly Dash, filtrado cruzado, informática de la biodiversidad, SNIB, NOM-059, ciencia ciudadana.}
 
 %=====================================================================
 \section{Introducción}
-México es uno de los países megadiversos del planeta, y los mamíferos son uno de los grupos donde eso se ve con más claridad en los datos: el SNIB, mantenido por la Comisión Nacional para el Conocimiento y Uso de la Biodiversidad (CONABIO), publica más de un millón de registros georreferenciados de mamíferos~\cite{snib}. Sin embargo, la imagen pública de estos animales se construye alrededor de un puñado de especies carismáticas. Los datos cuentan una historia distinta y más interesante: siete de cada diez especies nativas son roedores o murciélagos, tres de cada diez no existen en ningún otro lugar del mundo, y decenas de especies protegidas por la ley no aparecen en ningún registro en lo que va del siglo.
+México es uno de los países megadiversos del planeta. En la base de ejemplares de mamíferos del SNIB, mantenida por la Comisión Nacional para el Conocimiento y Uso de la Biodiversidad (CONABIO), es el país con más especies registradas (690) y más de un millón de registros~\cite{snib}. Sin embargo, la imagen que tenemos de estos animales se basa en unas cuantas especies famosas. Al analizar los registros (Tabla~\ref{tab:hallazgos}, Sección~\ref{sec:hallazgos}) encontramos otra historia. De las 640 especies nativas que quedan después de limpiar los datos, 453 son roedores (270) o murciélagos (183), es decir, siete de cada diez. 190 están marcadas como endémicas en el campo \texttt{endemismo} del SNIB, o sea, tres de cada diez sólo existen en México. Y de las 236 especies protegidas por la NOM-059, 26 no tienen ningún registro con fecha desde el año 2000.
 
-El examen extemporáneo de la Unidad de Aprendizaje~2 pide un panel dinámico en Dash que explore a fondo este conjunto de datos con el fin de despertar el interés del usuario. El panel debe seguir una estructura narrativa, mantener un diseño consistente con el público y el objetivo definidos, ofrecer interactividad a nivel de \emph{datos} (no sólo efectos visuales al pasar el cursor), incluir al menos cuatro elementos visuales, evitar ``un mapa con puntitos'', estar publicado en línea y acompañarse de documentación de requerimientos, objetivos, arquitectura de datos y una memoria retrospectiva. Este documento cubre todos esos puntos.
+El examen extemporáneo de la Unidad de Aprendizaje~2 pide un panel dinámico en Dash que explore a fondo este conjunto de datos con el fin de despertar el interés del usuario. El panel debe seguir una estructura narrativa, mantener un diseño consistente con el público y el objetivo definidos, ofrecer interactividad a nivel de \emph{datos} (no sólo efectos visuales al pasar el cursor), incluir al menos cuatro elementos visuales, evitar ``un mapa con puntitos'', estar publicado en línea y acompañarse de documentación de requerimientos, objetivos, arquitectura de datos y una memoria retrospectiva.
 
 \subsection{Escenario hipotético}
-El área de comunicación de la ciencia de CONABIO (cliente hipotético) prepara una campaña para el Día Internacional de la Diversidad Biológica llamada \emph{Mamíferos de noche}. Sus diagnósticos indican que los jóvenes comparten y recuerdan contenido sobre biodiversidad cuando les sorprende, pero rara vez entran a portales institucionales. El área encarga un panel web interactivo que se (i)~compartirá como enlace en redes sociales y (ii)~mostrará en un kiosko táctil en un museo de ciencias de Mérida, Yucatán. La acción asociada es NaturaLista, la plataforma de ciencia ciudadana que CONABIO lanzó en diciembre de 2013~\cite{naturalista}.
+El panel se presentará en la clase de Visual Modelling ante el profesor, quien lo explorará durante la presentación (cinco minutos, en una computadora o proyector) y después desde su navegador mediante una URL pública. El escenario supone que el profesor, como ingeniero en datos, quiere conocer la fauna de mamíferos de México a partir de los datos y no a partir de las especies famosas. Al final, el panel invita a aportar observaciones en NaturaLista, la plataforma de ciencia ciudadana que CONABIO lanzó en diciembre de 2013~\cite{naturalista}.
 
 \subsection{Planteamiento del problema}
-Dada la base de ejemplares de mamíferos del SNIB (un SQLite de 2.07~GB con 99 columnas, fuentes heterogéneas, dos sistemas de nombres taxonómicos y categorías de riesgo en texto libre), construir un panel en línea que, en menos de cinco minutos de exploración por parte de una persona no especialista, (i)~revele quiénes son realmente los mamíferos de México, (ii)~dónde se concentran su diversidad y su endemismo, (iii)~en qué difieren las evaluaciones de riesgo nacional y global, (iv)~qué especies están pobremente documentadas y (v)~cómo ha cambiado la forma en que las observamos; y que permita profundizar en cualquier combinación de esas dimensiones en lugar de consumir un conjunto fijo de gráficas.
+Dada la base de ejemplares de mamíferos del SNIB (un SQLite de 2.07~GB con 99 columnas, fuentes heterogéneas, dos sistemas de nombres taxonómicos y categorías de riesgo en texto libre), construir un panel en línea que, en menos de cinco minutos de exploración por parte del profesor, (i)~revele quiénes son realmente los mamíferos de México, (ii)~dónde se concentran su diversidad y su endemismo, (iii)~en qué difieren las evaluaciones de riesgo nacional y global, (iv)~qué especies están pobremente documentadas y (v)~cómo ha cambiado la forma en que las observamos; y que permita profundizar en cualquier combinación de esas dimensiones en lugar de consumir un conjunto fijo de gráficas.
 
 \subsection{Solución propuesta}
 \begin{enumerate}[leftmargin=*,itemsep=0pt]
@@ -90,15 +91,22 @@ Dada la base de ejemplares de mamíferos del SNIB (un SQLite de 2.07~GB con 99 c
 \end{enumerate}
 
 \subsection{Alcance y limitaciones}
-El panel describe \emph{registros}, no poblaciones: un estado con más registros puede simplemente haber tenido más gente buscando; este sesgo se advierte dentro del panel (capítulo~2). Las categorías de riesgo se toman tal como las publica el SNIB y no se reevalúan. Sólo se usan registros con \texttt{paismapa = MEXICO}. ``Último registro'' significa el último registro \emph{fechado} en esta base, no prueba de que una especie siga existiendo o esté extinta. El escenario, el público y el objetivo son hipotéticos; los indicadores de la Sección~\ref{sec:objetivo} son propuestos, no medidos.
+Lo que el panel puede y no puede decir:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \textbf{Cuenta registros, no animales.} Un registro es cada vez que alguien vio, fotografió, grabó o colectó un mamífero. Que un estado tenga más registros no significa que tenga más animales; puede ser que ahí haya más biólogos o más gente con celular buscándolos. Por eso el capítulo~2 lo advierte.
+\item \textbf{Las categorías de riesgo se usan tal como vienen.} La categoría de la NOM-059 y la de la UICN ya vienen en la base del SNIB. No las calculamos ni las corregimos; sólo las mostramos.
+\item \textbf{Sólo México.} La base también trae registros de Colombia, Centroamérica y otros países. Sólo usamos los que tienen \texttt{paismapa = MEXICO}.
+\item \textbf{``Último registro'' no significa ``extinta''.} Si una especie no tiene registros desde 1960, quiere decir que en esta base nadie la ha reportado desde entonces. Puede que siga viva y nadie la haya buscado, o puede que ya no exista. El panel no decide eso; sólo muestra el hueco en los datos.
+\item \textbf{El escenario es supuesto.} El público (el profesor) y el objetivo los definimos para este examen. Los indicadores de la Sección~\ref{sec:objetivo} son una propuesta; no se midieron con usuarios reales.
+\end{itemize}
 
 \subsection{Contribuciones de este documento}
 \begin{itemize}[leftmargin=*,itemsep=0pt]
 \item Análisis de requerimientos: persona, objetivo de comunicación SMART, requerimientos funcionales y no funcionales con trazabilidad a los elementos visuales.
-\item Justificación del diseño: estructura narrativa, selección de gráficas, paleta (validada para daltonismo) y tipografía.
-\item Diseño UML~2.5.1 (casos de uso, especificaciones, clases y actividades), diagrama de flujo ISO~5807 del ETL y diagrama de despliegue.
+\item Justificación del diseño: estructura narrativa, selección de gráficas, paleta y tipografía.
+\item Diseño UML~2.5.1 (casos de uso, especificaciones, clases y actividades), diagrama de flujo ISO~5807 del ETL.
 \item Manipulación y arquitectura de datos: perfilado, reglas de limpieza, modelo estrella y algoritmo de filtrado cruzado.
-\item Matriz de quince pruebas ejecutadas y aprobadas, y memoria retrospectiva del proyecto.
+\item Quince pruebas automatizadas explicadas de forma sencilla y los hallazgos calculados que sostienen la narrativa.
 \end{itemize}
 
 %=====================================================================
@@ -137,17 +145,16 @@ No nativas & 15 especies marcadas como exóticas; otras 22 (ejemplares de zooló
 %=====================================================================
 \section{Análisis de requerimientos}
 \subsection{Interesados y público objetivo}
+Dado que el profesor no especifica un público objetivo, sólo tomaremos en cuenta al propio profesor:
 \begin{itemize}[leftmargin=*,itemsep=0pt]
-\item \textbf{Cliente:} área de comunicación de la ciencia de CONABIO (hipotético). Necesita interés del público y tráfico hacia NaturaLista.
-\item \textbf{Público primario:} jóvenes de 18 a 29 años, universitarios de carreras no biológicas, nativos digitales y de uso principalmente móvil, con poco conocimiento previo y poca paciencia; exploran tocando y esperan respuesta inmediata.
-\item \textbf{Público secundario:} docentes y visitantes del museo que usan el kiosko.
-\item \textbf{Mantenedor de datos:} quien actualiza los datos cuando el SNIB publica un corte nuevo.
+\item \textbf{Público objetivo:} el profesor de la materia, de aproximadamente 30 a 40 años, ingeniero en datos, que está aprendiendo sobre la fauna de mamíferos de México.
+\item \textbf{Mantenedor de datos:} quien actualiza los datos cuando el SNIB publica un corte nuevo (en este proyecto, el autor).
 \end{itemize}
-\textit{Persona.} Mariana, 21 años, estudiante de Ingeniería de Software en Mérida. Sigue cuentas de naturaleza en Instagram, nunca ha oído de la NOM-059 y cree que los mamíferos de México son ``jaguares, monos y venados''. Le dará al panel de dos a cinco minutos en su celular o en el kiosko; se irá si la primera pantalla parece un informe de gobierno.
+\textit{Qué implica este público.} Como ingeniero en datos, conoce conceptos como ETL, modelo de datos y filtros, y le interesa ver de dónde sale cada número; por eso el panel escribe los valores en las gráficas, incluye la tabla exportable y recalcula los textos con cada filtro. Como no es biólogo, términos como NOM-059, UICN o endemismo se explican en una línea dentro del panel. Lo explorará durante la presentación en una computadora o proyector, y después desde su navegador.
 
 \subsection{Objetivo de comunicación}
 \label{sec:objetivo}
-\textbf{Objetivo (SMART).} Tras un máximo de cinco minutos de exploración, el visitante podrá afirmar que (1)~la mayoría de los mamíferos de México son roedores y murciélagos, (2)~cerca de tres de cada diez especies sólo existen en México, (3)~decenas de especies protegidas no tienen registros recientes y (4)~la ciencia ciudadana produce hoy la mayoría de los registros nuevos; y recibirá una invitación a aportar una observación. \textbf{Indicadores propuestos:} tasa de clic en el llamado a NaturaLista $\geq$10\,\%; $\geq$70\,\% de aciertos en un cuestionario de salida de tres preguntas en el kiosko; sesión mediana $\geq$2~min.
+\textbf{Objetivo (SMART).} Tras un máximo de cinco minutos de exploración, el profesor podrá afirmar que (1)~la mayoría de los mamíferos de México son roedores y murciélagos, (2)~cerca de tres de cada diez especies sólo existen en México, (3)~decenas de especies protegidas no tienen registros recientes y (4)~la ciencia ciudadana produce hoy la mayoría de los registros nuevos; y podrá comprobar de dónde sale cada cifra filtrando el panel. Al final recibirá una invitación a aportar una observación en NaturaLista. \textbf{Indicadores propuestos:} que al terminar la presentación pueda responder correctamente las cuatro afirmaciones, y que durante la exploración use al menos tres filtros distintos.
 
 \subsection{Requerimientos funcionales}
 \begin{table*}[!tp]\centering\caption{Requerimientos funcionales y su trazabilidad}\label{tab:rf}\footnotesize
@@ -174,7 +181,7 @@ RNF-01 & Publicación en línea, accesible sin instalar nada. \\
 RNF-02 & Latencia de filtrado p95 $<$ 150~ms; redibujado completo p95 $<$ 500~ms en el servidor. \\
 RNF-03 & Memoria $<$ 512~MB (plan gratuito). \\
 RNF-04 & Paleta validada para daltonismo; la identidad nunca depende sólo del color. \\
-RNF-05 & Adaptable hasta 390~px de ancho (celular) y utilizable con el dedo (kiosko). \\
+RNF-05 & Legible en proyector y adaptable hasta 390~px de ancho (celular). \\
 RNF-06 & Foco de teclado visible; se respeta \texttt{prefers-reduced-motion}. \\
 RNF-07 & ETL reproducible desde la fuente pública con un comando, con bitácora de cada paso. \\
 RNF-08 & Sin dependencia de CDNs externos para las tipografías. \\
@@ -188,7 +195,7 @@ El panel sigue el arco dramático del storytelling con datos~\cite{knaflic,segel
 \begin{table*}[!tp]\centering\caption{Arco narrativo del panel}\label{tab:arco}\footnotesize
 \begin{tabularx}{\textwidth}{>{\bfseries}P{1.6cm}P{3.0cm}LP{2.6cm}}\toprule
 Sección & Pregunta & Titular / función narrativa & Visual \\\midrule
-Portada & --- & \textit{``Cuando cae la noche, México despierta.''} Gancho: el cuadro de una cámara trampa con ojos que brillan; casi todos los mamíferos son nocturnos y no los vemos. & Cifras en la portada \\
+Portada & --- & \textit{``Lo que no vemos al cerrar los ojos por México.''} Gancho: el cuadro de una cámara trampa con ojos que brillan; casi todos los mamíferos son nocturnos y no los vemos. & Cifras en la portada \\
 Capítulo 1 & ¿Quiénes son? & \textit{``Una nación de roedores y murciélagos.''} Rompe la expectativa de las especies carismáticas (71\,\% roedores + murciélagos). & V1 gráfica solar \\
 Capítulo 2 & ¿Dónde viven? & \textit{``El sur tiene más especies; el centro, las que no existen en ningún otro lugar.''} Desarrollo. & V2 mapa hexagonal \\
 Capítulo 3 & ¿Cuáles están en riesgo? & \textit{``México y el mundo no siempre ven el mismo peligro.''} 59\,\% de las especies de la NOM-059 son de ``preocupación menor'' a nivel global. & V3 matriz de riesgo \\
@@ -211,7 +218,7 @@ V5 Área apilada de registros por año según origen & Muestra a la vez el esfue
 \bottomrule\end{tabularx}\end{table*}
 
 \subsection{Sistema de diseño}
-\textbf{Concepto.} Como la mayoría de los mamíferos de México son nocturnos, la interfaz imita el cuadro de una cámara trampa de noche: un visor con esquinas, un indicador ``REC'' en tipografía monoespaciada y dos ojos que brillan y parpadean, el \emph{eyeshine} que un animal devuelve a la cámara. Es el elemento distintivo del panel, marca el tema en el primer segundo y es la única animación (se desactiva con \texttt{prefers-reduced-motion}). El ámbar, color del eyeshine, es el único acento: marca los hallazgos, el llamado a la acción y la serie de ciencia ciudadana, y codifica la idea ``tú eres los ojos que miran''. La Tabla~\ref{tab:paleta} resume la paleta.
+\textbf{Concepto.} Como la mayoría de los mamíferos de México son nocturnos, la interfaz imita el cuadro de una cámara trampa de noche: un visor con esquinas, un indicador ``REC'' en tipografía monoespaciada y dos ojos que brillan y parpadean, el \emph{eyeshine} que un animal devuelve a la cámara. Es el elemento distintivo del panel, marca el tema en el primer segundo y es la única animación (se desactiva con \texttt{prefers-reduced-motion}). El ámbar, color del eyeshine, es el único acento: marca los hallazgos, el llamado a la acción y la serie de ciencia ciudadana, y codifica la idea ``tú eres los ojos que miran''. El nombre del panel juega con la misma idea: lo que no vemos es justo lo que pasa en la noche, cuando casi todos estos mamíferos están activos. La Tabla~\ref{tab:paleta} resume la paleta.
 
 \begin{table}[!tbp]\centering\caption{Paleta de color y la función de cada color}\label{tab:paleta}\footnotesize
 \begin{tabularx}{\columnwidth}{P{2.7cm}P{1.35cm}L}\toprule
@@ -229,7 +236,7 @@ Token & Hex & Función \\\midrule
 
 Todas las paletas de datos se verificaron con un validador contra la superficie oscura \texttt{\#16282B}. La paleta categórica aprueba todas las pruebas: todos los tonos dentro de la banda de luminosidad $L\in[0.48,0.70]$, croma $\geq 0.10$, peor separación entre pares adyacentes con daltonismo $\Delta E=10.6$ (deuteranopía; meta $\geq 8$), peor separación con visión normal $\Delta E=19.4$ (mínimo 15) y contraste $\geq 3{:}1$. La rampa brasa aprueba las pruebas ordinales (un solo tono con 15$^\circ$ de variación, luminosidad monótona, pasos visibles). La identidad nunca depende sólo del color: las series categóricas tienen leyenda y selectores con etiqueta, la matriz imprime los conteos y el mapa escribe el valor en cada hexágono (RNF-04).
 
-\textbf{Tipografía.} \emph{Bricolage Grotesque} (titulares) da una voz expresiva y contemporánea, adecuada para un público joven sin verse corporativa; se usa sólo en titulares y cifras grandes. \emph{Atkinson Hyperlegible} (texto), diseñada por el Braille Institute para personas con baja visión, maximiza la distinción entre caracteres para leer a distancia en un kiosko. \emph{JetBrains Mono} (datos) evoca el sello de tiempo de la cámara y alinea los dígitos en tablas. Las tres se sirven desde el propio panel (licencia SIL Open Font) para cumplir RNF-08.
+\textbf{Tipografía.} \emph{Bricolage Grotesque} (titulares) da una voz expresiva que se distingue de un reporte corporativo y ayuda a mantener la atención durante la presentación; se usa sólo en titulares y cifras grandes. \emph{Atkinson Hyperlegible} (texto), diseñada por el Braille Institute para personas con baja visión, maximiza la distinción entre caracteres para leer a distancia en un proyector. \emph{JetBrains Mono} (datos) evoca el sello de tiempo de la cámara y alinea los dígitos en tablas. Las tres se sirven desde el propio panel (licencia SIL Open Font) para cumplir RNF-08.
 
 \subsection{Diagrama de flujo}
 La Fig.~\ref{fig:flujo} muestra el flujo del ETL en notación ISO~5807 (terminales ovalados, procesos rectangulares, decisiones en rombo con exactamente dos salidas), con el número de registros tras cada paso.
@@ -328,29 +335,28 @@ El resultado es un modelo estrella (Fig.~\ref{fig:estrella}). Las llaves sustitu
 \caption{Modelo estrella que produce el ETL.}\label{fig:estrella}\end{figure}
 
 \subsection{Arquitectura del sistema}
-La Fig.~\ref{fig:arq} muestra el despliegue. El trabajo pesado (leer 2~GB de SQLite) se hace una sola vez fuera de línea; el servicio en línea sólo carga el modelo estrella en memoria al arrancar (con caché \texttt{lru\_cache}) y responde callbacks en JSON. Un worker de gunicorn con ocho hilos mantiene la memoria en $\approx$221~MB, por debajo del límite de 512~MB del plan gratuito (RNF-03); con dos workers se midieron 416~MB y se descartó.
-
-\begin{figure}[!tbp]\centering\includegraphics[width=0.72\columnwidth]{diagramas/arquitectura_es.png}
-\caption{Diagrama de despliegue.}\label{fig:arq}\end{figure}
+El trabajo pesado (leer 2~GB de SQLite) se hace una sola vez fuera de línea; el servicio en línea sólo carga el modelo estrella en memoria al arrancar (con caché \texttt{lru\_cache}) y responde callbacks en JSON. Un worker de gunicorn con ocho hilos mantiene la memoria en $\approx$221~MB, por debajo del límite de 512~MB del plan gratuito (RNF-03); con dos workers se midieron 416~MB y se descartó.
 
 \subsection{Algoritmo de filtrado cruzado}
 Un único \texttt{dcc.Store} guarda el estado \{taxón, estado, años, origen, riesgo, sólo endémicas\}. Cada gráfica pide los hechos filtrados por \emph{todos los filtros excepto el suyo}~\cite{weaver}. Sin esta exclusión, al elegir Yucatán el mapa se volvería un solo hexágono de color y no se podría cambiar de estado; con ella, el mapa sigue mostrando todos los estados bajo los demás filtros mientras el resto del panel muestra sólo Yucatán.
 
-\begin{lstlisting}[language=Python,caption={Núcleo del filtrado cruzado (\texttt{src/data.py}, resumido).}]
-def aplicar_filtros(df, f, excluir=frozenset()):
-    m = pd.Series(True, index=df.index)
-    if f["taxon"] and "taxon" not in excluir:
-        m &= df[f["taxon"]["nivel"]] == f["taxon"]["valor"]
-    if f["estado"] is not None and "estado" not in excluir:
-        m &= df["estado_id"] == int(f["estado"])
-    ...   # años, origen, riesgo, endémicas
-    return df[m]
-
-# el mapa ignora su propio filtro:
-d_mapa = aplicar_filtros(hechos, f, excluir={"estado"})
-\end{lstlisting}
-
 La traducción de evento a estado es una función pura (\texttt{nuevo\_estado\_filtros}) separada de Dash, lo que permitió probar la lógica de interacción con pruebas unitarias (TC-09 a TC-11). Se documentan dos reglas: (i)~al acotar el periodo se excluyen los registros sin año; (ii)~la dispersión del ``último registro'' ignora el filtro de periodo, porque ``el último año en que se vio'' sólo tiene sentido con la historia completa.
+
+\subsection{Hallazgos y cómo se calcularon}
+\label{sec:hallazgos}
+Los titulares del panel y las cifras de la introducción salen de contar sobre el modelo estrella ya limpio (640 especies nativas, 580\,467 registros). La Tabla~\ref{tab:hallazgos} muestra cada cálculo; el notebook de entrega los repite paso a paso.
+
+\begin{table}[!tbp]\centering\caption{Hallazgos principales y de dónde salen}\label{tab:hallazgos}\footnotesize
+\begin{tabularx}{\columnwidth}{P{2.1cm}LP{1.55cm}}\toprule
+Hallazgo & Cómo se calculó & Resultado \\\midrule
+Roedores y murciélagos & Especies cuyo orden es \textit{Rodentia} (270) o \textit{Chiroptera} (183), entre las 640 & 453 (71\,\%) \\
+Endémicas & Especies con \texttt{endemismo = Endémica} en el SNIB & 190 (30\,\%) \\
+Protegidas sin registro reciente & Especies con categoría NOM-059 cuyo registro fechado más reciente es anterior al año 2000 & 26 de 236 \\
+Zona de silencio & Especies con menos de 20 registros y ninguno desde el 2000 & 59 (22 protegidas) \\
+México vs.\ el mundo & Especies de la NOM-059 que la UICN clasifica como ``preocupación menor'' (LC) & 140 de 236 (59\,\%) \\
+Dónde viven & Especies distintas por estado; endémicas por estado & Oaxaca 286; Oaxaca 73 endémicas \\
+Quién registra & Registros de ciencia ciudadana entre el total, desde 2014 y antes de 2014 & 72\,\% vs.\ 3\,\% \\
+\bottomrule\end{tabularx}\end{table}
 
 %=====================================================================
 \section{Implementación}
@@ -383,86 +389,26 @@ El panel usa Dash~4.5.2 y Plotly~7.2.0~\cite{dash}. Cuatro callbacks implementan
 El repositorio incluye un blueprint de Render (\texttt{render.yaml}) y un \texttt{Procfile}: se construye con \texttt{pip install -r requirements.txt} y arranca con \texttt{gunicorn app:server --workers 1 --threads 8}. URL pública: \url{https://mamiferos-mx-9irw.onrender.com}; código: \url{https://github.com/ddgant/mamiferos-mx}. En el plan gratuito el servicio se suspende tras 15 minutos sin tráfico y tarda cerca de un minuto en reactivarse~\cite{render}, por lo que conviene abrirlo antes de la presentación. Además, el notebook de entrega \texttt{notebooks/Entrega\_Mamiferos\_MX.ipynb} reproduce todo el proyecto en Google Colab (descarga del SNIB, perfilado, ETL, hallazgos, vista previa de las gráficas, pruebas) y levanta el panel interactivo dentro del propio notebook. Opcionalmente genera una URL pública temporal mediante un túnel, que sólo vive mientras la sesión de Colab esté activa y por eso no sustituye a la URL permanente.
 
 %=====================================================================
-\section{Plan de pruebas y resultados}
-\subsection{Plan de pruebas}
-\textbf{Objetivo.} Verificar que el ETL conserva los datos, que el filtrado cruzado devuelve exactamente lo mismo que una consulta directa, que la máquina de estados de la interacción se comporta como dicen los casos de uso, que ninguna combinación de filtros rompe la interfaz y que el rendimiento cumple RNF-02/03.
-\textbf{Entorno.} Python 3.13, pandas 3.0.5 (también verificado con pandas 2.2.3, la versión de Colab), Dash 4.5.2, \texttt{pytest}; pruebas de extremo a extremo con Playwright (Chromium, 1440~px y 390~px).
-\textbf{Criterio de aprobación.} Sin excepciones no controladas; la aserción se cumple; en rendimiento, p95 por debajo del umbral. La Tabla~\ref{tab:tm} presenta la matriz y la Tabla~\ref{tab:res} los resultados.
+\section{Pruebas}
+Se escribieron 15 pruebas automatizadas con \texttt{pytest} que revisan los datos y la interacción; las 15 pasaron. La Tabla~\ref{tab:pruebas} explica las cinco más importantes.
 
-\begin{table*}[!tp]\centering\caption{Matriz de pruebas: casos trazados a requerimientos y casos de uso}\label{tab:tm}\footnotesize
-\begin{tabularx}{\textwidth}{>{\bfseries}P{1.0cm}P{5.0cm}P{2.3cm}L}\toprule
-ID & Caso de prueba & Traza a & Resultado esperado \\\midrule
-TC-01 & Conservación de registros en el ETL & RNF-07 & $\sum n$ = 580\,467 = registros nativos \\
-TC-02 & Integridad referencial & RNF-07 & Todas las llaves foráneas existen; 33 estados; \texttt{sp\_id} único \\
-TC-03 & Sin exóticas ni subgéneros & RNF-07 & 0 exóticas curadas; todos los nombres binomiales \\
-TC-04 & Dominios categóricos & RF-04 & Valores de NOM, UICN y año dentro de su dominio \\
-TC-05 & Filtro vacío es identidad & RF-06 & Mismas filas que la tabla de hechos \\
-TC-06 & Filtro de estado vs.\ consulta directa & RF-03, UC-02 & Especies en Oaxaca = conteo directo con groupby \\
-TC-07 & Exclusión del propio filtro & RF-06 & Excluir ``estado'' equivale a no filtrarlo \\
-TC-08 & Filtro de periodo & RF-05 & Todos los años en rango; sin años desconocidos \\
-TC-09 & Clic repetido suelta el estado & UC-02 A1 & El segundo clic deja el estado vacío \\
-TC-10 & Centro de la gráfica solar sube & UC-01 A1 & Familia $\rightarrow$ orden \\
-TC-11 & Quitar chip / reiniciar & RF-07 & Se limpia una dimensión / todas \\
-TC-12 & Combinación vacía & UC-01 A2 & Las figuras muestran un mensaje, sin excepción \\
-TC-13 & Todas las figuras se construyen & RF-02..05 & Cada figura tiene trazas de datos \\
-TC-14 & Endpoints del servidor & RNF-01 & \texttt{/}, layout y dependencias responden 200 \\
-TC-15 & Rendimiento del filtrado & RNF-02 & p95 $<$ 150~ms en 40 combinaciones aleatorias \\
-\bottomrule\end{tabularx}\end{table*}
-
-\subsection{Resultados}
-Los quince casos se ejecutaron con \texttt{pytest} y aprobaron (1.5~s en total). Las mediciones adicionales y las pruebas de extremo a extremo se reportan en la Tabla~\ref{tab:res}.
-
-\begin{table}[!tbp]\centering\caption{Resultados y evidencia}\label{tab:res}\footnotesize
-\begin{tabularx}{\columnwidth}{>{\bfseries}P{1.75cm}P{0.95cm}L}\toprule
-Caso & Result. & Evidencia \\\midrule
-TC-01--TC-15 & Aprob. & \texttt{15 passed in 1.50s} \\
-TC-15 detalle & Aprob. & Filtro + resumen de 5 vistas: p50 = 6.7~ms, p95 = 9.6~ms \\
-Redibujado completo & Aprob. & 5 figuras, 40 estados aleatorios: p50 = 100~ms, p95 = 152~ms \\
-Memoria & Aprob. & gunicorn 1 worker $\times$ 8 hilos: 221~MB \\
-E2E: mapa & Aprob. & Clic en ``OAX'' agrega la chip ``Oaxaca'' y cambian las cifras \\
-E2E: matriz & Aprob. & Celda (P, EN) con Oaxaca activo $\rightarrow$ 4 especies, 3\,151 registros \\
-E2E: chips & Aprob. & Quitar ``Oaxaca'' deja sólo el filtro de riesgo \\
-E2E: origen & Aprob. & ``Ciencia ciudadana'' $\rightarrow$ 436 especies, 116\,425 registros \\
-E2E: celular & Aprob. & 390~px: la ficha se apila sobre los capítulos, sin desbordamiento horizontal \\
-Consola & Aprob. & 0 errores en la consola del navegador \\
+\begin{table}[!tbp]\centering\caption{Las cinco pruebas principales}\label{tab:pruebas}\footnotesize
+\begin{tabularx}{\columnwidth}{>{\bfseries}P{1.5cm}LP{2.2cm}}\toprule
+Prueba & Qué revisa & Resultado \\\midrule
+Conservación (TC-01) & Que al agrupar los datos en el ETL no se pierda ni se duplique ningún registro. & Salen los mismos 580\,467 que entraron. \\
+Filtro por estado (TC-06) & Que las especies que muestra el panel para Oaxaca sean las mismas que al contar directo en la tabla. & Coinciden. \\
+Filtro cruzado (TC-07) & Que cada gráfica ignore su propio filtro, para poder cambiar de selección sin reiniciar. & Se cumple. \\
+Sin datos (TC-12) & Que si los filtros no dejan ningún dato, el panel muestre un mensaje en lugar de romperse. & Muestra el mensaje. \\
+Rapidez (TC-15) & Que filtrar tarde menos de 150~ms. & Tarda unos 10~ms. \\
 \bottomrule\end{tabularx}\end{table}
 
-\subsection{Discusión de resultados}
-Las pruebas del ETL garantizan que cada número del panel se puede rastrear hasta la fuente. TC-07 es la prueba funcional más importante: demuestra la semántica del filtrado cruzado sobre la que descansa todo el diseño de la interacción. Las pruebas de extremo a extremo revelaron un defecto que las unitarias no podían detectar (Sección~\ref{sec:memoria}, decisión D7): con el modo de cursor ``x unified'', un clic en el área apilada siempre reportaba la primera traza, así que nunca seleccionaba el origen correcto. Se sustituyó por un selector explícito con etiquetas.
-
-%=====================================================================
-\section{Memoria del proyecto: análisis retrospectivo}
-\label{sec:memoria}
-\subsection{Bitácora de decisiones}
-La Tabla~\ref{tab:decisiones} registra las decisiones principales, las alternativas y su evaluación en retrospectiva.
-
-\begin{table*}[!tp]\centering\caption{Decisiones principales, justificación y evaluación retrospectiva}\label{tab:decisiones}\footnotesize
-\begin{tabularx}{\textwidth}{>{\bfseries}P{0.55cm}P{3.6cm}LL}\toprule
-ID & Decisión & Justificación & Retrospectiva \\\midrule
-D1 & Alcance = sólo México & 37\,\% de las filas son extranjeras; la NOM-059 es nacional; el público es mexicano. & Correcta. Además eliminó los muestreos de cetáceos de Bahamas que habrían dominado los conteos marinos. \\
-D2 & Preagregar a modelo estrella en Parquet & El SQLite de 2~GB no se puede publicar gratis; el panel nunca necesita registros individuales. & Correcta y decisiva: 264~KB, filtros en milisegundos. Costo: no hay detalle por registro individual (el público no lo necesita). \\
-D3 & Lista curada de exóticas no marcadas & El perfilado encontró gacelas saltarinas, órices y rinocerontes ``en México''. & Necesaria, pero una lista manual es un riesgo de mantenimiento; cada corte nuevo debe volver a perfilarse. \\
-D4 & Nombre común = el más largo de hasta 32 caracteres + excepciones curadas & El SNIB guarda los nombres en orden alfabético; el primero solía ser incorrecto (``cochito'' para la vaquita, ``anteburro'' para el tapir). & Funciona para la mayoría; 76 especies no tienen nombre común. Una primera versión eligió ``pantera'' para el jaguar; por eso existen las excepciones. \\
-D5 & Mapa hexagonal en vez de mapa geográfico & La consigna prohíbe el mapa de puntos y un coroplético exagera los estados grandes del norte. & Acertada: los estados pequeños del centro se volvieron visibles. Costo: la forma de México es aproximada; se aclara en el texto. \\
-D6 & Tema visual oscuro de ``cámara trampa'' & Surge del tema (mamíferos nocturnos, fototrampeo) y atrae a un público joven. & Buena primera impresión. Riesgo: lo oscuro se imprime mal; la documentación usa diagramas claros. \\
-D7 & Filtro de origen con clic en el área apilada $\rightarrow$ selector & Hacer clic en la gráfica fue el primer diseño. & Falló en las pruebas E2E (ver 6.3). El selector explícito además es más accesible. Lección: probar clics en cada tipo de gráfica, no sólo en marcadores. \\
-D8 & Frases narrativas dinámicas & Un texto estático sería falso tras filtrar. & Requirió condicionales: la frase sobre ``roedores y murciélagos'' resultaba absurda al filtrar a primates; se detectó en pruebas y se corrigió. \\
-D9 & Titular del capítulo 2 & Primer borrador: ``el norte concentra a las especies que no están en otro lugar''. & Incorrecto: los datos mostraron el endemismo concentrado en el centro-occidente (Oaxaca 73, Jalisco 68, Michoacán 59). Se reescribió a partir de los datos, no de la intuición. \\
-D10 & 1 worker de gunicorn & Con dos workers se usaban 416~MB. & Correcta para el plan gratuito; los hilos cubren la concurrencia de una demostración. \\
-D11 & Fuentes alojadas en el propio panel & Google Fonts no estaba disponible en el entorno de pruebas, lo que reveló una dependencia externa. & Se convirtió en RNF-08; el panel se ve igual sin internet y en el kiosko. \\
-\bottomrule\end{tabularx}\end{table*}
-
-\subsection{Qué funcionó y qué haría diferente}
-Definir el público y el objetivo de comunicación \emph{antes} de abrir los datos fue la decisión más útil: eliminó muchas gráficas plausibles (rankings de colectores, histogramas de altitud) que eran correctas pero no servían al objetivo. Perfilar antes de diseñar evitó al menos tres errores que habrían llegado al público (especies exóticas, nombres comunes incorrectos y una afirmación regional falsa). En retrospectiva, (i)~instrumentaría el llamado a la acción con analítica desde el inicio, porque el objetivo es medible pero los indicadores sólo están propuestos; (ii)~sustituiría la lista manual de exóticas por un cruce con el catálogo oficial de especies de CONABIO; y (iii)~migraría la tabla de especies de \texttt{DataTable}, que Dash anuncia que retirará, a AG Grid.
+Las otras diez revisan, en general, que no queden especies exóticas ni nombres incompletos, que las llaves entre tablas existan, que las categorías de riesgo y los años tengan valores válidos, que filtrar sin filtros devuelva todo y que el filtro de periodo respete los años elegidos (TC-02 a TC-05 y TC-08). También que los clics hagan lo esperado: tocar dos veces un estado lo suelta, el centro de la gráfica solar sube un nivel, y las chips y el botón de reinicio limpian los filtros (TC-09 a TC-11). Por último, que todas las gráficas se construyan y que el servidor responda (TC-13 y TC-14).
 
 %=====================================================================
 \section{Conclusiones y trabajo futuro}
-Este trabajo presentó \emph{Cuando cae la noche}, un panel en línea hecho en Dash que convierte una base de ejemplares de 2~GB en una historia de cinco capítulos para un público joven no especializado. El arco narrativo, el sistema visual de cámara trampa y la arquitectura de filtrado cruzado se derivaron de un escenario y un objetivo de comunicación explícitos, y cada requerimiento está trazado a un elemento visual y a una prueba. Los datos sostienen cuatro hallazgos que el panel permite redescubrir para cualquier selección: el 71\,\% de las especies nativas son roedores o murciélagos; el 30\,\% son endémicas; 59 especies están en una ``zona de silencio'' con menos de 20 registros y ninguno desde el año 2000 (22 de ellas protegidas); y desde 2014 el 72\,\% de los registros nuevos provienen de ciencia ciudadana.
+Este trabajo presentó \emph{Lo que no vemos al cerrar los ojos por México}, un panel en línea hecho en Dash que convierte una base de ejemplares de 2~GB en una historia de cinco capítulos para un ingeniero en datos que está aprendiendo sobre la fauna de mamíferos de México. El arco narrativo, el sistema visual de cámara trampa y la arquitectura de filtrado cruzado se derivaron de un escenario y un objetivo de comunicación explícitos, y cada requerimiento está trazado a un elemento visual y a una prueba. Los datos sostienen cuatro hallazgos que el panel permite redescubrir para cualquier selección: el 71\,\% de las especies nativas son roedores o murciélagos; el 30\,\% son endémicas; 59 especies están en una ``zona de silencio'' con menos de 20 registros y ninguno desde el año 2000 (22 de ellas protegidas); y desde 2014 el 72\,\% de los registros nuevos provienen de ciencia ciudadana.
 
-Trabajo futuro: (i)~medir los indicadores propuestos con público real; (ii)~agregar una vista de acumulación de especies para separar la riqueza real del esfuerzo de muestreo; (iii)~incorporar como sexto capítulo la dimensión de uso de suelo que ya existe en la tabla de hechos (42\,\% de los registros provienen de paisajes transformados); (iv)~automatizar el ETL como tarea programada que abra un pull request cuando el SNIB publique un corte nuevo.
-
-\section*{Agradecimientos}
-El autor agradece a \textcolor{red}{[COMPLETA: nombre del profesor(a)]}, profesor(a) de \textcolor{red}{[COMPLETA: nombre de la materia]} en la Universidad Politécnica de Yucatán, por la guía durante el curso, y a CONABIO por publicar abiertamente los datos del SNIB.
+Trabajo futuro: (i)~medir los indicadores propuestos con más personas; (ii)~agregar una vista de acumulación de especies para separar la riqueza real del esfuerzo de muestreo; (iii)~incorporar como sexto capítulo la dimensión de uso de suelo que ya existe en la tabla de hechos (42\,\% de los registros provienen de paisajes transformados); (iv)~automatizar el ETL como tarea programada que abra un pull request cuando el SNIB publique un corte nuevo.
 
 \FloatBarrier
 \begin{thebibliography}{10}\footnotesize

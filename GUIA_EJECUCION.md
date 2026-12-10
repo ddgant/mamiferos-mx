@@ -1,6 +1,6 @@
 ---
 title: "Guía para correr y publicar el panel"
-subtitle: "Cuando cae la noche · Mamíferos de México (Dash)"
+subtitle: "Lo que no vemos al cerrar los ojos por México (Dash)"
 author: "Diego De Gante Pérez · 2309067@upy.edu.mx"
 ---
 

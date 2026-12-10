@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Cuando cae la noche · sistema visual
+   Lo que no vemos al cerrar los ojos por México · sistema visual
    Concepto: el cuadro de una cámara trampa nocturna. Fondo de noche en selva,
    texto color luna, y un solo acento: el brillo de ojos (eyeshine) ámbar.
    ========================================================================== */
@@ -90,8 +90,8 @@ a { color: var(--ojo); }
 @keyframes parpadeo { to { visibility: hidden; } }
 
 .visor h1 {
-  font-family: var(--f-display); font-weight: 800; font-size: clamp(2.7rem, 7vw, 6rem);
-  line-height: .95; letter-spacing: -.035em; margin: 0 0 28px; max-width: 13ch;
+  font-family: var(--f-display); font-weight: 800; font-size: clamp(2.4rem, 6vw, 5.2rem);
+  line-height: .95; letter-spacing: -.035em; margin: 0 0 28px; max-width: 18ch;
   font-variation-settings: "opsz" 96;
 }
 .lead { max-width: 52ch; font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: var(--luna); opacity: .88; margin: 0 0 56px; }

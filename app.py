@@ -5,7 +5,7 @@ from dash import Dash
 
 from src import callbacks, layout
 
-app = Dash(__name__, title="Cuando cae la noche · Mamíferos de México",
+app = Dash(__name__, title="Lo que no vemos al cerrar los ojos por México",
            meta_tags=[{"name": "viewport", "content": "width=device-width, initial-scale=1"},
                       {"name": "description", "content": "Panel interactivo sobre los mamíferos de México con datos del SNIB-CONABIO."}])
 app.layout = layout.construir
