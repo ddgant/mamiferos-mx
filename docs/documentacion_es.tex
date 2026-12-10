@@ -106,7 +106,7 @@ Lo que el panel puede y no puede decir:
 \item Justificación del diseño: estructura narrativa, selección de gráficas, paleta y tipografía.
 \item Diseño UML~2.5.1 (casos de uso, especificaciones, clases y actividades), diagrama de flujo ISO~5807 del ETL.
 \item Manipulación y arquitectura de datos: perfilado, reglas de limpieza, modelo estrella y algoritmo de filtrado cruzado.
-\item Quince pruebas automatizadas explicadas de forma sencilla y los hallazgos calculados que sostienen la narrativa.
+\item Quince pruebas automatizadas explicadas de forma sencilla, los hallazgos calculados que sostienen la narrativa y una memoria breve del proyecto.
 \end{itemize}
 
 %=====================================================================
@@ -403,6 +403,23 @@ Rapidez (TC-15) & Que filtrar tarde menos de 150~ms. & Tarda unos 10~ms. \\
 \bottomrule\end{tabularx}\end{table}
 
 Las otras diez revisan, en general, que no queden especies exóticas ni nombres incompletos, que las llaves entre tablas existan, que las categorías de riesgo y los años tengan valores válidos, que filtrar sin filtros devuelva todo y que el filtro de periodo respete los años elegidos (TC-02 a TC-05 y TC-08). También que los clics hagan lo esperado: tocar dos veces un estado lo suelta, el centro de la gráfica solar sube un nivel, y las chips y el botón de reinicio limpian los filtros (TC-09 a TC-11). Por último, que todas las gráficas se construyan y que el servidor responda (TC-13 y TC-14).
+
+%=====================================================================
+\section{Memoria del proyecto}
+\label{sec:memoria}
+Esta sección revisa, en retrospectiva, cinco decisiones del proyecto: qué se decidió, qué pasó y qué aprendí (Tabla~\ref{tab:memoria}).
+
+\begin{table*}[!tp]\centering\caption{Decisiones principales en retrospectiva}\label{tab:memoria}\footnotesize
+\begin{tabularx}{\textwidth}{>{\bfseries}P{3.4cm}LL}\toprule
+Decisión & Qué pasó & Qué aprendí \\\midrule
+Usar sólo México y quitar fósiles y especies exóticas & Al revisar los datos aparecieron órices, gacelas y un rinoceronte registrados ``en México'' (animales de zoológico o de ranchos). El SNIB no los marcaba como exóticos, así que hubo que quitar 22 especies a mano. & Revisar los datos antes de diseñar evita mostrar errores. La lista manual hay que revisarla cada vez que salga un corte nuevo. \\
+Resumir la base en un modelo estrella pequeño & La base original pesa 2~GB y no se puede publicar gratis. Al agrupar por especie, estado, año, origen y paisaje quedó en 264~KB y cada filtro tarda unos 10~ms. & Fue la decisión que hizo posible publicar el panel. Lo que se pierde es ver cada registro individual, que el público no necesitaba. \\
+Mapa de hexágonos en lugar de un mapa geográfico & La consigna no permite un mapa de puntos, y un mapa normal hace ver enormes a los estados del norte. Con hexágonos, cada estado ocupa lo mismo y se ven los estados pequeños del centro. & Funcionó, aunque la forma de México es aproximada; por eso el panel lo aclara en el texto. \\
+Filtro de origen: de clic en la gráfica a selector & Primero el origen se elegía haciendo clic en la gráfica de áreas, pero en las pruebas siempre se elegía la primera franja, sin importar dónde se tocara. Se cambió por un selector con botones. & Hay que probar los clics en cada tipo de gráfica, no sólo en las de puntos. El selector además es más claro. \\
+Escribir los titulares después de calcular & El primer titular del capítulo~2 decía que el norte tenía más especies endémicas. Al calcularlo, salió que son Oaxaca (73), Jalisco (68) y Michoacán (59), así que se reescribió. & Los titulares se escriben con los datos ya calculados, no con la intuición. \\
+\bottomrule\end{tabularx}\end{table*}
+
+Si lo volviera a hacer, mediría el objetivo de comunicación con más personas desde el inicio, y cambiaría la lista manual de especies exóticas por un cruce con el catálogo oficial de especies de CONABIO.
 
 %=====================================================================
 \section{Conclusiones y trabajo futuro}

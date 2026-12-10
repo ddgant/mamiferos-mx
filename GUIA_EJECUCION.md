@@ -120,7 +120,7 @@ git push -u origin main
 
 1. **El código:** link al repositorio de GitHub (o el zip).
 2. **El acceso en línea:** la URL de Render.
-3. **La documentación:** `docs/documentacion_es.pdf` (o la versión en inglés).
+3. **La documentación:** `docs/documentacion_es.pdf` (en inglés: `docs/documentacion_en.pdf`).
 4. **El notebook:** `notebooks/Entrega_Mamiferos_MX.ipynb`.
 
 ---

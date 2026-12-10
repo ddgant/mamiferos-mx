@@ -1,0 +1,440 @@
+% =====================================================================
+%  Project documentation (English) — "Lo que no vemos al cerrar los ojos por México"
+%  Compiles on Overleaf with pdfLaTeX (recommended) or LuaLaTeX.
+% =====================================================================
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage{iftex}
+\ifLuaTeX
+  \usepackage{fontspec}
+  \setmainfont{TeX Gyre Termes}
+  \setmonofont{TeX Gyre Cursor}
+\else
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\fi
+\IfFileExists{english.ldf}{\usepackage[english]{babel}}{}
+\usepackage[letterpaper,margin=0.75in,columnsep=0.24in]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,enumitem,microtype,url}
+\usepackage[table]{xcolor}
+\usepackage{titlesec}
+\usepackage[labelsep=colon,font=small]{caption}
+\usepackage{listings}
+\usepackage{stfloats}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.92}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dbltopfraction}{0.92}\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{4}\setcounter{dbltopnumber}{3}\setcounter{totalnumber}{6}
+\usepackage{hyperref}
+
+% ---- IEEE-like format (sections "1.", subsections "1.1.")
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\captionsetup[table]{name=TABLE,labelsep=colon,justification=centering,font=small,skip=3pt}
+\captionsetup[figure]{name=Figure,labelsep=colon,skip=3pt}
+\renewcommand{\refname}{References}
+\renewcommand{\lstlistingname}{Listing}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\sw}[1]{\textcolor[HTML]{#1}{\rule{7pt}{7pt}}}
+\lstset{basicstyle=\ttfamily\scriptsize,numbers=left,numberstyle=\tiny,frame=single,columns=fullflexible,
+        keepspaces=true,showstringspaces=false,upquote=true,breaklines=true,xleftmargin=1.4em,framexleftmargin=1.2em,
+        literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {×}{{$\times$}}1 {→}{{$\rightarrow$}}1}
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries ``Lo que no vemos al cerrar los ojos por México'':\\[2pt] a narrative, cross-filtered Dash panel\\[2pt] on the mammals of Mexico built on SNIB--CONABIO data\par}
+\vspace{12pt}
+{\large Diego De Gante Pérez}\\[2pt]
+\textit{Data Engineering · Visual Modelling, 9th term}\\
+\textit{Professor: Victor Alejandro Ortiz Santiago}\\
+\textit{Universidad Politécnica de Yucatán}\\
+\textit{Km. 4.5. Mérida -- Tetiz Highway}\\
+\textit{Cadastral Parcel 4448. CP 97357}\\
+\textit{Ucú, Yucatán. Mexico}\\
+\textit{Email: 2309067@upy.edu.mx}
+\end{center}
+\vspace{10pt}}]
+
+\noindent\textbf{\textit{Abstract}---According to the metadata summary of the SNIB mammal specimen database, Mexico is the country with the most species recorded in that database: 690 of the 1\,244 species it gathers from 31 countries~\cite{snib}. However, the mammals people recognize (jaguars, deer, monkeys) are a minority: according to the analysis of the data, most are small, nocturnal rodents and bats that almost nobody sees, and several species have gone years without being recorded. This work presents \textit{Lo que no vemos al cerrar los ojos por México} (``What we do not see when we close our eyes, for Mexico''), an interactive panel built with Plotly Dash on the March 2026 cut of the mammal specimen database of Mexico's National Biodiversity Information System (SNIB--CONABIO, 1\,000\,085 records). The information is organized as a five-chapter narrative that ends with an invitation to citizen science. A reproducible ETL process reduces the 2.07~GB SQLite file to a 264~KB star schema (640 native species, 580\,467 records). The five visual elements share a single filter state, so any selection re-queries the data behind all the other views. In addition, fifteen automated tests were written to check the data and the interaction.}
+
+\vspace{4pt}
+\noindent\textbf{\textit{Index Terms}---data visualization, storytelling, Plotly Dash, cross-filtering, biodiversity informatics, SNIB, NOM-059, citizen science.}
+
+%=====================================================================
+\section{Introduction}
+Mexico is one of the planet's megadiverse countries. In the SNIB mammal specimen database, maintained by the National Commission for the Knowledge and Use of Biodiversity (CONABIO), it is the country with the most recorded species (690) and more than one million records~\cite{snib}. However, the image we have of these animals is based on a handful of famous species. Analyzing the records (Table~\ref{tab:hallazgos}, Section~\ref{sec:hallazgos}) tells a different story. Of the 640 native species left after cleaning the data, 453 are rodents (270) or bats (183), that is, seven out of ten. 190 are flagged as endemic in the SNIB \texttt{endemismo} field, so three out of ten exist only in Mexico. And of the 236 species protected by the NOM-059, 26 have no dated record since the year 2000.
+
+The extraordinary exam of Learning Unit~2 asks for a dynamic Dash panel that explores this dataset in depth in order to spark the user's interest. The panel must follow a narrative structure, keep a design consistent with the defined audience and objective, offer interactivity at the \emph{data} level (not only visual effects on hover), include at least four visual elements, avoid ``a map with little dots'', be published online and come with documentation of requirements, objectives, data architecture and a retrospective project memory.
+
+\subsection{Hypothetical Scenario}
+The panel will be presented in the Visual Modelling class to the professor, who will explore it during the presentation (five minutes, on a computer or projector) and afterwards from his browser through a public URL. The scenario assumes that the professor, as a data engineer, wants to learn about Mexico's mammal fauna from the data rather than from the famous species. At the end, the panel invites him to contribute observations to NaturaLista, the citizen-science platform CONABIO launched in December 2013~\cite{naturalista}.
+
+\subsection{Problem Statement}
+Given the SNIB mammal specimen database (a 2.07~GB SQLite file with 99 columns, heterogeneous sources, two taxonomic naming systems and free-text risk categories), build an online panel that, in under five minutes of exploration by the professor, (i)~reveals who the mammals of Mexico really are, (ii)~where their diversity and endemism concentrate, (iii)~how national and global risk assessments differ, (iv)~which species are poorly documented and (v)~how the way we observe them has changed; and that allows drilling into any combination of those dimensions instead of consuming a fixed set of charts.
+
+\subsection{Proposed Solution}
+\begin{enumerate}[leftmargin=*,itemsep=0pt]
+\item A \textbf{reproducible ETL} (\texttt{etl/etl.py}) that filters, cleans and enriches the source and writes a three-table star schema in Parquet, with a log of every step.
+\item A \textbf{narrative Dash panel} of five chapters with a hook, rising action, climax and resolution, whose sentences are \emph{recomputed from the data} on every interaction.
+\item A \textbf{single filter state} (\texttt{dcc.Store}) that every chart writes to and reads from, so selecting a taxon, state, risk combination, period or origin re-queries all the views.
+\item A \textbf{deployment} configuration (gunicorn + Render blueprint) sized for a free instance.
+\end{enumerate}
+
+\subsection{Scope and Limitations}
+What the panel can and cannot say:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \textbf{It counts records, not animals.} A record is each time someone saw, photographed, recorded or collected a mammal. A state with more records does not necessarily have more animals; it may simply have more biologists or more people with phones looking for them. That is why chapter~2 warns about it.
+\item \textbf{Risk categories are used as they come.} The NOM-059 and IUCN categories already come in the SNIB database. We do not calculate or correct them; we only show them.
+\item \textbf{Mexico only.} The database also includes records from Colombia, Central America and other countries. We only use those with \texttt{paismapa = MEXICO}.
+\item \textbf{``Last record'' does not mean ``extinct''.} If a species has no records since 1960, it means nobody has reported it in this database since then. It may still be alive and nobody has looked for it, or it may no longer exist. The panel does not decide that; it only shows the gap in the data.
+\item \textbf{The scenario is assumed.} The audience (the professor) and the objective were defined for this exam. The indicators in Section~\ref{sec:objetivo} are a proposal; they were not measured with real users.
+\end{itemize}
+
+\subsection{Contributions of this Document}
+\begin{itemize}[leftmargin=*,itemsep=0pt]
+\item Requirements analysis: audience, SMART communication objective, functional and non-functional requirements traced to the visual elements.
+\item Design rationale: narrative structure, chart selection, palette and typography.
+\item UML~2.5.1 design (use cases, specifications, classes and activities) and an ISO~5807 flowchart of the ETL.
+\item Data manipulation and architecture: profiling, cleaning rules, star schema and cross-filtering algorithm.
+\item Fifteen automated tests explained in simple terms, the computed findings behind the narrative, and a short project memory.
+\end{itemize}
+
+%=====================================================================
+\section{Context: The SNIB Mammal Database}
+\subsection{SNIB}
+The SNIB integrates specimen and observation records from national and foreign scientific collections, research projects, literature and citizen-science platforms, and publishes them by biological group after a geographic-validation process~\cite{snib}. Each record contains the taxon as originally determined and its valid name according to CONABIO's catalogs, plus conservation attributes: NOM-059-SEMARNAT-2010 category~\cite{nom059}, IUCN Red List category~\cite{iucn}, CITES appendix, endemism, priority and exotic status.
+
+\subsection{Dataset Structure}
+\begin{lstlisting}[caption={Contents of \texttt{mamiferos.20260301.sqlite.zip} (373~MB compressed).},label=lst:zip]
+mamiferos_20260301_sqlite.zip
+  mamiferos.sqlite        2.07 GB, table 'mamiferos'
+                          (all records, 99 columns)
+  mamiferosutm11..16.sqlite  same records by UTM zone
+  mamiferosca.sqlite      Central America
+  mamiferoseua.sqlite     United States
+  mamiferoslicencia.csv   license and citation per project
+  mamiferos.xml/.html/.png  metadata and preview
+\end{lstlisting}
+Only \texttt{mamiferos.sqlite} is used; the UTM files are spatial partitions of the same records and would duplicate them.
+
+\subsection{Data Profile}
+Table~\ref{tab:perfil} summarizes the profiling that produced the cleaning rules of Section~\ref{sec:datos}.
+
+\begin{table}[!tbp]\centering\caption{Profile of the source table (\texttt{mamiferos}, 1\,000\,085 rows)}\label{tab:perfil}\footnotesize
+\begin{tabularx}{\columnwidth}{>{\bfseries}P{1.9cm}L}\toprule
+Coverage & 62.7\,\% of rows are in Mexico; the rest in Colombia, the Bahamas, Central America and the USA. \\
+Collection year & 9.0\,\% of Mexican rows have no year; range 1800--2025, with only 11 rows in 2025 (partial cut). \\
+State & 42\,266 rows have no state; 82\,\% of them are marine records (\texttt{ambiente = Marino}). \\
+Taxonomy & The valid name is empty in 5.5\,\% of rows; 28\,\% of valid names include a subspecies; some are at subgenus level, e.g.\ \textit{Sorex (Otisorex)}. \\
+Risk & Free text with annotations, e.g.\ ``En peligro (EN) (En IUCN Red List 2025-1 como \ldots)''; codes must be extracted. \\
+Record origin & \texttt{procedenciaejemplar} has 7 Darwin Core values; citizen science is recognized through \texttt{fuente} and \texttt{institucion}. \\
+Common names & Comma-separated, in alphabetical order, mixing Spanish and indigenous languages, e.g.\ ``balam (Maya)''. \\
+Non-native & 15 species flagged as exotic; another 22 (zoo or ranch specimens such as \textit{Oryx gazella}) are not. \\
+\bottomrule\end{tabularx}\end{table}
+
+%=====================================================================
+\section{Requirements Analysis}
+\subsection{Stakeholders and Target Audience}
+Since the professor does not specify a target audience, we will only consider the professor himself:
+\begin{itemize}[leftmargin=*,itemsep=0pt]
+\item \textbf{Target audience:} the course professor, approximately 30 to 40 years old, a data engineer who is learning about Mexico's mammal fauna.
+\item \textbf{Data maintainer:} whoever updates the data when the SNIB publishes a new cut (in this project, the author).
+\end{itemize}
+\textit{What this audience implies.} As a data engineer, he knows concepts such as ETL, data models and filters, and wants to see where each number comes from; that is why the panel prints values on the charts, includes the exportable table and recomputes the texts with each filter. Since he is not a biologist, terms such as NOM-059, IUCN or endemism are explained in one line inside the panel. He will explore it during the presentation on a computer or projector, and afterwards from his browser.
+
+\subsection{Communication Objective}
+\label{sec:objetivo}
+\textbf{Objective (SMART).} After at most five minutes of exploration, the professor will be able to state that (1)~most of Mexico's mammals are rodents and bats, (2)~about three in ten species exist only in Mexico, (3)~dozens of protected species have no recent records and (4)~citizen science now produces most new records; and he will be able to check where each figure comes from by filtering the panel. At the end he will be invited to contribute an observation on NaturaLista. \textbf{Proposed indicators:} that at the end of the presentation he can correctly answer the four statements, and that he uses at least three different filters during the exploration.
+
+\subsection{Functional Requirements}
+\begin{table*}[!tp]\centering\caption{Functional requirements and their traceability}\label{tab:rf}\footnotesize
+\begin{tabularx}{\textwidth}{>{\bfseries}P{1.0cm}LP{1.3cm}P{4.2cm}}\toprule
+ID & Requirement & Priority & Satisfied by \\\midrule
+RF-01 & Present the content as an ordered narrative, with an opening hook and a call to action at the end. & Must & Cover, chapters 1--5, epilogue \\
+RF-02 & Filter by taxon at three levels (order, family, genus) and be able to go back. & Must & V1 sunburst \\
+RF-03 & Filter by state, including marine records. & Must & V2 hexagonal map \\
+RF-04 & Filter by combination of national and global risk category. & Must & V3 risk matrix \\
+RF-05 & Restrict the period and the origin of the records. & Must & V5 timeline, slider, origin selector \\
+RF-06 & Every filter must update all the other views (cross-filtering). & Must & \texttt{dcc.Store} + callbacks \\
+RF-07 & Show the active filters and allow removing each one or all at once. & Must & Context bar (chips, reset) \\
+RF-08 & Show a detail card for any species, by click or search. & Should & V4 scatter, search box, field card \\
+RF-09 & Rewrite each chapter's key finding with the filtered data. & Should & Dynamic ``finding'' sentences \\
+RF-10 & Offer a tabular view of the selection, sortable and exportable to CSV. & Should & Species table \\
+\bottomrule\end{tabularx}\end{table*}
+
+Table~\ref{tab:rf} lists the functional requirements and Table~\ref{tab:rnf} the non-functional ones.
+
+\subsection{Non-Functional Requirements}
+\begin{table}[!tbp]\centering\caption{Non-functional requirements}\label{tab:rnf}\footnotesize
+\begin{tabularx}{\columnwidth}{>{\bfseries}P{1.05cm}L}\toprule
+RNF-01 & Published online, accessible without installing anything. \\
+RNF-02 & Filtering latency p95 $<$ 150~ms; full re-render p95 $<$ 500~ms on the server. \\
+RNF-03 & Memory $<$ 512~MB (free plan). \\
+RNF-04 & Palette validated for color blindness; identity never depends on color alone. \\
+RNF-05 & Legible on a projector and responsive down to 390~px wide (phone). \\
+RNF-06 & Visible keyboard focus; \texttt{prefers-reduced-motion} is respected. \\
+RNF-07 & ETL reproducible from the public source with one command, with a log of every step. \\
+RNF-08 & No dependency on external CDNs for fonts. \\
+\bottomrule\end{tabularx}\end{table}
+
+%=====================================================================
+\section{Design}
+\subsection{Narrative Structure}
+The panel follows the dramatic arc of data storytelling~\cite{knaflic,segel}: a hook that breaks an expectation, a rising sequence of questions, a climax that creates tension and a resolution that gives the audience something to do. It adopts Segel and Heer's ``martini glass'' structure~\cite{segel}: the author guides the first reading (headlines and dynamic findings), and then the glass opens up into free exploration through cross-filters. Within each chapter, Shneiderman's mantra is applied: \emph{overview first, zoom and filter, then details on demand}~\cite{shneiderman}. Table~\ref{tab:arco} summarizes the arc; headlines are translated from the Spanish panel.
+
+\begin{table*}[!tp]\centering\caption{Narrative arc of the panel}\label{tab:arco}\footnotesize
+\begin{tabularx}{\textwidth}{>{\bfseries}P{1.6cm}P{3.0cm}LP{2.6cm}}\toprule
+Section & Question & Headline / narrative role & Visual \\\midrule
+Cover & --- & \textit{``Lo que no vemos al cerrar los ojos por México.''} Hook: a camera-trap frame with glowing eyes; almost all mammals are nocturnal and we do not see them. & Key figures on the cover \\
+Chapter 1 & Who are they? & \textit{``A nation of rodents and bats.''} Breaks the expectation of charismatic species (71\,\% rodents + bats). & V1 sunburst \\
+Chapter 2 & Where do they live? & \textit{``The south has more species; the center, the ones found nowhere else.''} Rising action. & V2 hexagonal map \\
+Chapter 3 & Which are at risk? & \textit{``Mexico and the world do not always see the same danger.''} 59\,\% of NOM-059 species are ``least concern'' globally. & V3 risk matrix \\
+Chapter 4 & The ones almost nobody has seen & \textit{``Some species have been missing from the data for decades.''} Climax: the zone of silence (59 species, 22 protected). & V4 scatter + field card \\
+Chapter 5 & Who is watching them? & \textit{``Today the eyes that record the most belong to people.''} Resolution: 72\,\% of records since 2014 come from citizen science. & V5 timeline \\
+Epilogue & --- & \textit{``Your photo is also a data point.''} Call to action towards NaturaLista. & CTA button \\
+\bottomrule\end{tabularx}\end{table*}
+
+\subsection{Chart Selection}
+Each chart was chosen for the task it performs with the data, not for variety; Table~\ref{tab:graficas} records the rejected alternative in each case. Simple bar charts were deliberately avoided as main views (a request of the brief); they only appear inside the field card as a small histogram per decade.
+
+\begin{table*}[!tp]\centering\caption{Visual elements, rationale and rejected alternatives}\label{tab:graficas}\footnotesize
+\begin{tabularx}{\textwidth}{>{\bfseries}P{3.2cm}LL}\toprule
+Visual & Why this form & Rejected alternative \\\midrule
+V1 Sunburst (order $\rightarrow$ family $\rightarrow$ genus) & Shows a part-to-whole hierarchy and allows going down and up by clicking; color encodes the \% of endemism, a second variable that a treemap would hide behind size. & Treemap: denser, but loses the parent--child ring that teaches the ``levels of the tree of life''. \\
+V2 Hexagonal map & Every state takes the same area, so small and rich states (Tlaxcala, CDMX, Morelos) do not disappear; values are written on each hexagon. It is not a dot map. & Choropleth: Chihuahua's area dominates; dot map: forbidden and dominated by sampling effort. \\
+V3 Risk matrix (NOM-059 $\times$ IUCN) & The finding is the \emph{disagreement} between two classifications; a contingency matrix shows agreement on the diagonal and disagreement off it. Logarithmic color, linear numbers. & Two separate donuts: impossible to see the cross-classification. \\
+V4 Scatter: year of last record $\times$ records (log) & Relates two variables per species and reveals an empty region (``zone of silence''); NOM-059 color in a single-hue ordinal ramp. & Sorted table: loses the pattern of how species cluster. \\
+V5 Stacked area of records per year by origin & Shows both total effort over time and the change in who records; a button switches to proportion (100\,\%). & Several lines: hides the total; streamgraph: baseline hard to read. \\
+\bottomrule\end{tabularx}\end{table*}
+
+\subsection{Design System}
+\textbf{Concept.} Since most of Mexico's mammals are nocturnal, the interface imitates the frame of a night camera trap: a viewfinder with corners, a ``REC'' indicator in a monospaced typeface and two eyes that glow and blink, the \emph{eyeshine} an animal reflects back to the camera. It is the panel's signature element, sets the theme in the first second and is the only animation (disabled with \texttt{prefers-reduced-motion}). Amber, the color of eyeshine, is the only accent: it marks the findings, the call to action and the citizen-science series, and encodes the idea ``you are the eyes that watch''. The panel's name plays with the same idea: what we do not see is precisely what happens at night, when almost all these mammals are active. Table~\ref{tab:paleta} summarizes the palette.
+
+\begin{table}[!tbp]\centering\caption{Color palette and the role of each color}\label{tab:paleta}\footnotesize
+\begin{tabularx}{\columnwidth}{P{2.7cm}P{1.35cm}L}\toprule
+Token & Hex & Role \\\midrule
+\sw{0E1B1E} Noche & \texttt{\#0E1B1E} & Page background \\
+\sw{16282B} Sotobosque & \texttt{\#16282B} & Chart surface \\
+\sw{2A3F41} Musgo & \texttt{\#2A3F41} & Grid, borders, zeros \\
+\sw{E8E4D8} Luna & \texttt{\#E8E4D8} & Text; selection ring \\
+\sw{9AABA6} Niebla & \texttt{\#9AABA6} & Secondary text, axes \\
+\sw{F2B33D} Ojo (eyeshine) & \texttt{\#F2B33D} & Single accent: findings, CTA \\\midrule
+\sw{1F4A48}\sw{2B6E66}\sw{3C9385}\sw{62B8A6}\sw{A3DDCF} Sequential & teal & Magnitude: species, \% endemism \\
+\sw{4E6264}\sw{8C4A2A}\sw{B8622F}\sw{E08440}\sw{F6B27A} Ordinal & ember & NOM-059 severity: none, Pr, A, P, E \\
+\sw{17A08C}\sw{CC8A18}\sw{7B83DE}\sw{DB5F8E}\sw{9AA33E} Categorical & 5 hues & Record origin (fixed order) \\
+\bottomrule\end{tabularx}\end{table}
+
+All data palettes were checked with a validator against the dark surface \texttt{\#16282B}. The categorical palette passes every check: all hues within the lightness band $L\in[0.48,0.70]$, chroma $\geq 0.10$, worst adjacent-pair separation under color blindness $\Delta E=10.6$ (deuteranopia; target $\geq 8$), worst separation under normal vision $\Delta E=19.4$ (minimum 15) and contrast $\geq 3{:}1$. The ember ramp passes the ordinal checks (single hue with 15$^\circ$ spread, monotonic lightness, visible steps). Identity never depends on color alone: categorical series have a legend and labeled selectors, the matrix prints the counts and the map writes the value on each hexagon (RNF-04).
+
+\textbf{Typography.} \emph{Bricolage Grotesque} (headlines) gives an expressive voice that sets it apart from a corporate report and helps hold attention during the presentation; it is used only for headlines and large figures. \emph{Atkinson Hyperlegible} (body text), designed by the Braille Institute for people with low vision, maximizes the distinction between characters for reading at a distance on a projector. \emph{JetBrains Mono} (data) evokes the camera's timestamp and aligns digits in tables. All three are served by the panel itself (SIL Open Font License) to meet RNF-08.
+
+\subsection{Flowchart}
+Fig.~\ref{fig:flujo} shows the ETL flow in ISO~5807 notation (oval terminals, rectangular processes, diamond decisions with exactly two exits), with the number of records after each step.
+
+\begin{figure}[!tbp]\centering\includegraphics[width=0.86\columnwidth]{diagramas/flujo.png}
+\caption{ETL flowchart (ISO 5807 notation).}\label{fig:flujo}\end{figure}
+
+\subsection{Use Case Diagram}
+Fig.~\ref{fig:cu} identifies two actors. The \textbf{Visitor} interacts with eight use cases; the four filtering use cases and \emph{Clear filters} include \emph{Update cross-filtered views}, because no filter exists without propagating to the other views. \emph{Open species in NaturaLista} extends \emph{Inspect a species}. The \textbf{Data Maintainer} refreshes the data and deploys; deploying includes refreshing.
+
+\begin{figure}[!tbp]\centering\includegraphics[width=\columnwidth]{diagramas/casos_uso.png}
+\caption{Use case diagram of the panel (UML 2.5.1).}\label{fig:cu}\end{figure}
+
+\subsection{Use Case Specifications}
+Tables~\ref{tab:uc1}--\ref{tab:uc4} formalize the four main use cases in the course format: ID, name, actor, description, pre-condition, post-condition, main workflow as actor--system interaction, and exceptions or alternate flow.
+
+\begin{table}[!tbp]\centering\caption{UC-01: Explore by taxonomy}\label{tab:uc1}\footnotesize
+\begin{tabularx}{\columnwidth}{>{\bfseries}P{1.9cm}L}\toprule
+ID & UC-01 \\ Name & Explore by taxonomy \\ Actor & Visitor \\
+Description & The visitor chooses a group in the sunburst to focus the whole panel on that order, family or genus, and can go up a level. \\
+Pre-condition & The panel is loaded; the sunburst shows the species that meet all active filters except the taxonomic one. \\
+Post-condition & The taxon filter is stored; figures, map, matrix, scatter, timeline, findings and table show only that taxon. \\
+Main workflow & 1. The visitor clicks a segment (e.g.\ \textit{Chiroptera}). 2. The system translates the click id into \{level: order, value: Chiroptera\}. 3. The system stores the new filter state. 4. The system recomputes all views and centers the chart on the taxon. 5. The chip ``Orden: Chiroptera $\times$'' appears. 6. The visitor reads the rewritten finding. \\
+Exceptions / alternate flow & A1. The visitor clicks the center of the view: the system goes up a level (genus $\rightarrow$ family $\rightarrow$ order $\rightarrow$ none). A2. The filter combination leaves no species: every view shows ``No records with this combination; remove a filter'' instead of an empty chart. \\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{table}[!tbp]\centering\caption{UC-02: Filter by state}\label{tab:uc2}\footnotesize
+\begin{tabularx}{\columnwidth}{>{\bfseries}P{1.9cm}L}\toprule
+ID & UC-02 \\ Name & Filter by state \\ Actor & Visitor \\
+Description & The visitor chooses a state (or ``Seas and islands'') on the hexagonal map, after choosing which metric colors it. \\
+Pre-condition & The map shows values computed with all active filters except the state filter. \\
+Post-condition & The state filter is stored and every view is restricted to that state; the chosen hexagon is highlighted. \\
+Main workflow & 1. The visitor chooses a metric (species, endemic, at risk, records). 2. The system recolors the 33 hexagons and writes the values. 3. The visitor clicks a hexagon. 4. The system activates the filter and recomputes all views. 5. The finding is rewritten: ``In Yucatán there are 136 species\ldots''. \\
+Exceptions / alternate flow & A1. The visitor clicks the already selected hexagon: the system removes the state filter. A2. The visitor removes the chip: same result as A1. \\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{table}[!tbp]\centering\caption{UC-03: Inspect a species}\label{tab:uc3}\footnotesize
+\begin{tabularx}{\columnwidth}{>{\bfseries}P{1.9cm}L}\toprule
+ID & UC-03 \\ Name & Inspect a species (field card) \\ Actor & Visitor \\
+Description & The visitor opens a species' card from the scatter plot, the search box or the table. \\
+Pre-condition & The species exists in the species dimension. The initial species is the vaquita (\textit{Phocoena sinus}). \\
+Post-condition & The card shows names (including indigenous-language names), badges, statistics, records per decade, origin mix, main states and a NaturaLista link; the scatter highlights the species. \\
+Main workflow & 1. The visitor clicks a point (or types a name, or picks a table row). 2. The system gets the \texttt{sp\_id}. 3. The system updates the search box, the highlight ring and the card. 4. The visitor reads the card. \\
+Exceptions / alternate flow & A1. The species has no dated records: the card shows ``no date'' and the decade chart shows a message. A2. («extend») The visitor follows ``See photos on NaturaLista''. \\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{table}[!tbp]\centering\caption{UC-04: Refresh data and redeploy}\label{tab:uc4}\footnotesize
+\begin{tabularx}{\columnwidth}{>{\bfseries}P{1.9cm}L}\toprule
+ID & UC-04 \\ Name & Refresh data and redeploy \\ Actor & Data maintainer \\
+Description & When the SNIB publishes a new cut, the maintainer regenerates the star schema and publishes the panel. \\
+Pre-condition & Python 3.13 environment with \texttt{requirements.txt}; repository connected to Render. \\
+Post-condition & New Parquet files and \texttt{etl\_log.json} in the repository; the public URL serves the new cut. \\
+Main workflow & 1. Run \texttt{etl/descargar.sh}. 2. Run \texttt{python etl/etl.py}. 3. Review the log. 4. Run \texttt{pytest}. 5. Commit and push. 6. Render rebuilds and publishes automatically. \\
+Exceptions / alternate flow & A1. The aggregation loses records: the ETL raises \texttt{AssertionError} and writes nothing. A2. A test fails: the maintainer does not push. \\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection{Class Diagram}
+Fig.~\ref{fig:clases} shows the object model. Python modules are modeled as classes: \texttt{DashApp} is composed of a \texttt{CallbackController} and a \texttt{DataRepository}; the controller mutates the \texttt{FilterState}, queries the repository and invokes the \texttt{FigureFactory}, which depends on the \texttt{Theme}. The ETL produces the Parquet files the repository reads.
+
+\begin{figure*}[!tp]\centering\includegraphics[width=0.78\textwidth]{diagramas/clases.png}
+\caption{Class diagram of the panel (UML 2.5.1 notation).}\label{fig:clases}\end{figure*}
+
+\subsection{Activity Diagram}
+Fig.~\ref{fig:actividad} documents an exploration session with three partitions: Visitor, Browser (Dash renderer) and Server (Dash/Flask). The loop shows the cross-filtering cycle that every interaction follows.
+
+\begin{figure}[!tbp]\centering\includegraphics[width=\columnwidth]{diagramas/actividad.png}
+\caption{Activity diagram of a session, with Visitor / Browser / Server partitions.}\label{fig:actividad}\end{figure}
+
+%=====================================================================
+\section{Data Manipulation and Architecture}
+\label{sec:datos}
+\subsection{ETL Process}
+Table~\ref{tab:etl} lists every step, its rule and the rows that remain; the ETL writes these same numbers to \texttt{etl\_log.json}, so the document and the code cannot contradict each other.
+
+\begin{table*}[!tp]\centering\caption{ETL steps and resulting record counts}\label{tab:etl}\footnotesize
+\begin{tabularx}{\textwidth}{>{\bfseries}P{0.55cm}P{3.2cm}LP{1.6cm}}\toprule
+No. & Step & Rule and rationale & Rows \\\midrule
+1 & Extraction & 22 of 99 columns are read from \texttt{mamiferos}. & 1\,000\,085 \\
+2 & Geographic scope & \texttt{paismapa = MEXICO}: the audience and the NOM-059 are national. & 626\,675 \\
+3 & Remove fossils & \texttt{ejemplarfosil = SI} is not living fauna. & 617\,216 \\
+4 & Valid species & First two words of \texttt{especievalida}; subspecies are grouped into their species (the audience does not tell them apart). & 587\,906 \\
+5 & Remove subgenera & Names such as \textit{Sorex (Otisorex)} do not identify a species. & 587\,769 \\
+6 & Remove non-native & 15 flagged exotics + 22 unflagged (curated list: zoos/ranches, vagrants, \textit{Homo sapiens}). & 580\,467 \\
+7 & Derive dimensions & State (empty $\rightarrow$ 33 ``Seas and islands''); year (outside 1800--2024 $\rightarrow$ $-1$); origin (5 classes); landscape from INEGI land use series VII (natural, secondary, transformed, no data). & 580\,467 \\
+8 & Species dimension & One row per species: NOM-059 = most severe category observed; IUCN, CITES = mode; endemic = majority; common name = curated or the longest of up to 32 characters. & 640 species \\
+9 & Aggregate facts & Group by species $\times$ state $\times$ year $\times$ origin $\times$ landscape; \texttt{n} = count. & 92\,986 rows \\
+10 & Integrity check & Check that $\sum n$ = native records; otherwise abort without writing. & passed \\
+\bottomrule\end{tabularx}\end{table*}
+
+\textbf{Record origin.} The Darwin Core field \texttt{procedenciaejemplar} was converted into classes meaningful to the audience: \emph{scientific collection} (preserved, material or living specimens), \emph{citizen science} (HumanObservation whose source is NaturaLista, the iNaturalist GBIF dataset \texttt{50c9509d-\ldots} or Happywhale), \emph{specialist observation} (other HumanObservation), \emph{camera traps and sensors} (MachineObservation) and \emph{scientific literature} (MaterialCitation).
+
+\subsection{Data Model}
+The result is a star schema (Fig.~\ref{fig:estrella}). Integer surrogate keys and \texttt{int8/int16} types keep the fact table at 1.7~MB in memory; the three Parquet files weigh 264~KB, small enough to be versioned in Git alongside the code. This way the published panel does not depend on the 2~GB source.
+
+\begin{figure}[!tbp]\centering\includegraphics[width=0.92\columnwidth]{diagramas/estrella.png}
+\caption{Star schema produced by the ETL.}\label{fig:estrella}\end{figure}
+
+\subsection{System Architecture}
+The heavy work (reading 2~GB of SQLite) is done only once, offline; the online service only loads the star schema into memory at start-up (cached with \texttt{lru\_cache}) and answers JSON callbacks. One gunicorn worker with eight threads keeps memory at $\approx$221~MB, below the 512~MB limit of the free plan (RNF-03); two workers were measured at 416~MB and discarded.
+
+\subsection{Cross-Filtering Algorithm}
+A single \texttt{dcc.Store} holds the state \{taxon, state, years, origin, risk, endemic only\}. Each chart requests the facts filtered by \emph{all filters except its own}~\cite{weaver}. Without this exclusion, choosing Yucatán would turn the map into a single colored hexagon and it would be impossible to change state; with it, the map keeps showing all states under the other filters while the rest of the panel shows only Yucatán.
+
+The event-to-state translation is a pure function (\texttt{nuevo\_estado\_filtros}) separated from Dash, which made it possible to test the interaction logic with unit tests (TC-09 to TC-11). Two rules are documented: (i)~when the period is narrowed, records without a year are excluded; (ii)~the ``last record'' scatter ignores the period filter, because ``the last year it was seen'' only makes sense with the full history.
+
+\subsection{Findings and How They Were Computed}
+\label{sec:hallazgos}
+The panel's headlines and the figures in the introduction come from counting on the clean star schema (640 native species, 580\,467 records). Table~\ref{tab:hallazgos} shows each calculation; the delivery notebook repeats them step by step.
+
+\begin{table}[!tbp]\centering\caption{Main findings and where they come from}\label{tab:hallazgos}\footnotesize
+\begin{tabularx}{\columnwidth}{P{2.1cm}LP{1.55cm}}\toprule
+Finding & How it was computed & Result \\\midrule
+Rodents and bats & Species whose order is \textit{Rodentia} (270) or \textit{Chiroptera} (183), out of 640 & 453 (71\,\%) \\
+Endemic & Species with \texttt{endemismo = Endémica} in the SNIB & 190 (30\,\%) \\
+Protected without recent records & Species with a NOM-059 category whose latest dated record is before 2000 & 26 of 236 \\
+Zone of silence & Species with fewer than 20 records and none since 2000 & 59 (22 protected) \\
+Mexico vs.\ the world & NOM-059 species that the IUCN classifies as ``least concern'' (LC) & 140 of 236 (59\,\%) \\
+Where they live & Distinct species per state; endemic species per state & Oaxaca 286; Oaxaca 73 endemic \\
+Who records & Citizen-science records over the total, since 2014 and before 2014 & 72\,\% vs.\ 3\,\% \\
+\bottomrule\end{tabularx}\end{table}
+
+%=====================================================================
+\section{Implementation}
+\begin{lstlisting}[caption={Repository structure.}]
+mamiferos-mx/
+  app.py               entry point (server = app.server)
+  etl/etl.py           ETL; etl/descargar.sh downloads the cut
+  data/processed/      3 Parquet files + etl_log.json
+  src/data.py          loading, cross-filtering, summaries
+  src/figures.py       one function per visual element
+  src/layout.py        narrative structure
+  src/callbacks.py     interaction and dynamic texts
+  src/theme.py         palette, fonts, Plotly template
+  assets/              style.css, self-hosted fonts
+  tests/test_panel.py  tests TC-01..TC-15
+  notebooks/           Entrega_Mamiferos_MX.ipynb
+  requirements.txt  Procfile  render.yaml
+\end{lstlisting}
+
+The panel uses Dash~4.5.2 and Plotly~7.2.0~\cite{dash}. Four callbacks implement the activity diagram: \texttt{actualizar\_filtros} (events $\rightarrow$ state; it also synchronizes the slider, the switch and the origin selector on reset), \texttt{render\_panel} (state $\rightarrow$ four charts, summary figures, chips, five findings and table), \texttt{render\_olvidadas} (state + species $\rightarrow$ scatter) and \texttt{render\_ficha} (species $\rightarrow$ card). Fig.~\ref{fig:capturas} shows the interface.
+
+\begin{figure*}[!tp]\centering
+\includegraphics[width=0.49\textwidth]{capturas/00_hero.png}\hfill
+\includegraphics[width=0.49\textwidth]{capturas/08_filtrado.png}\\[4pt]
+\includegraphics[width=0.49\textwidth]{capturas/02_cap2.png}\hfill
+\includegraphics[width=0.49\textwidth]{capturas/04_cap4.png}
+\caption{Interface (in Spanish, for the target audience). Top left: cover (camera-trap frame). Top right: panel filtered by \textit{Chiroptera} and Yucatán, with chips and field card. Bottom: chapter~2 (hexagonal map) and chapter~4 (zone of silence).}\label{fig:capturas}\end{figure*}
+
+\subsection{Deployment}
+The repository includes a Render blueprint (\texttt{render.yaml}) and a \texttt{Procfile}: it is built with \texttt{pip install -r requirements.txt} and started with \texttt{gunicorn app:server --workers 1 --threads 8}. Public URL: \url{https://mamiferos-mx-9irw.onrender.com}; code: \url{https://github.com/ddgant/mamiferos-mx}. On the free plan the service is suspended after 15 minutes without traffic and takes about a minute to wake up~\cite{render}, so it should be opened before the presentation. In addition, the delivery notebook \texttt{notebooks/Entrega\_Mamiferos\_MX.ipynb} reproduces the whole project on Google Colab (SNIB download, profiling, ETL, findings, chart preview, tests) and launches the interactive panel inside the notebook itself. Optionally it generates a temporary public URL through a tunnel, which only lives while the Colab session is active and therefore does not replace the permanent URL.
+
+%=====================================================================
+\section{Tests}
+Fifteen automated tests were written with \texttt{pytest} to check the data and the interaction; all 15 passed. Table~\ref{tab:pruebas} explains the five most important ones.
+
+\begin{table}[!tbp]\centering\caption{The five main tests}\label{tab:pruebas}\footnotesize
+\begin{tabularx}{\columnwidth}{>{\bfseries}P{1.5cm}LP{2.2cm}}\toprule
+Test & What it checks & Result \\\midrule
+Conservation (TC-01) & That grouping the data in the ETL does not lose or duplicate any record. & The same 580\,467 that went in come out. \\
+State filter (TC-06) & That the species the panel shows for Oaxaca are the same as when counting directly in the table. & They match. \\
+Cross-filter (TC-07) & That each chart ignores its own filter, so the selection can be changed without resetting. & It holds. \\
+No data (TC-12) & That if the filters leave no data, the panel shows a message instead of breaking. & It shows the message. \\
+Speed (TC-15) & That filtering takes less than 150~ms. & About 10~ms. \\
+\bottomrule\end{tabularx}\end{table}
+
+The other ten check, in general, that no exotic species or incomplete names remain, that the keys between tables exist, that risk categories and years have valid values, that filtering with no filters returns everything and that the period filter respects the chosen years (TC-02 to TC-05 and TC-08). They also check that clicks do what is expected: clicking a state twice releases it, the center of the sunburst goes up a level, and the chips and the reset button clear the filters (TC-09 to TC-11). Finally, that every chart is built and that the server responds (TC-13 and TC-14).
+
+%=====================================================================
+\section{Project Memory}
+\label{sec:memoria}
+This section reviews, in retrospect, five decisions of the project: what was decided, what happened and what I learned (Table~\ref{tab:memoria}).
+
+\begin{table*}[!tp]\centering\caption{Main decisions in retrospect}\label{tab:memoria}\footnotesize
+\begin{tabularx}{\textwidth}{>{\bfseries}P{3.4cm}LL}\toprule
+Decision & What happened & What I learned \\\midrule
+Use only Mexico and remove fossils and exotic species & Reviewing the data, oryxes, gazelles and a rhinoceros showed up recorded ``in Mexico'' (zoo or ranch animals). The SNIB did not flag them as exotic, so 22 species had to be removed by hand. & Reviewing the data before designing avoids showing errors. The manual list must be reviewed every time a new cut comes out. \\
+Summarize the database into a small star schema & The original database weighs 2~GB and cannot be published for free. Grouping by species, state, year, origin and landscape brought it down to 264~KB, and each filter takes about 10~ms. & This was the decision that made publishing the panel possible. What is lost is seeing each individual record, which the audience did not need. \\
+Hexagonal map instead of a geographic map & The brief does not allow a dot map, and a regular map makes the northern states look huge. With hexagons, every state takes the same space and the small central states are visible. & It worked, although Mexico's shape is approximate; that is why the panel clarifies it in the text. \\
+Origin filter: from clicking the chart to a selector & At first the origin was chosen by clicking the area chart, but in testing it always picked the first band, no matter where you clicked. It was replaced by a button selector. & Clicks must be tested on every chart type, not only on scatter plots. The selector is also clearer. \\
+Write headlines after computing & The first headline of chapter~2 said the north had the most endemic species. When computed, the top states turned out to be Oaxaca (73), Jalisco (68) and Michoacán (59), so it was rewritten. & Headlines are written with the data already computed, not from intuition. \\
+\bottomrule\end{tabularx}\end{table*}
+
+If I did it again, I would measure the communication objective with more people from the start, and I would replace the manual list of exotic species with a join against CONABIO's official species catalog.
+
+%=====================================================================
+\section{Conclusions and Future Work}
+This work presented \emph{Lo que no vemos al cerrar los ojos por México}, an online panel built with Dash that turns a 2~GB specimen database into a five-chapter story for a data engineer who is learning about Mexico's mammal fauna. The narrative arc, the camera-trap visual system and the cross-filtering architecture were derived from an explicit scenario and communication objective, and every requirement is traced to a visual element and a test. The data support four findings that the panel lets the user rediscover for any selection: 71\,\% of native species are rodents or bats; 30\,\% are endemic; 59 species are in a ``zone of silence'' with fewer than 20 records and none since 2000 (22 of them protected); and since 2014, 72\,\% of new records come from citizen science.
+
+Future work: (i)~measure the proposed indicators with more people; (ii)~add a species-accumulation view to separate real richness from sampling effort; (iii)~add as a sixth chapter the land-use dimension already present in the fact table (42\,\% of records come from transformed landscapes); (iv)~automate the ETL as a scheduled job that opens a pull request when the SNIB publishes a new cut.
+
+\FloatBarrier
+\begin{thebibliography}{10}\footnotesize
+\bibitem{snib} CONABIO, ``Ejemplares de mamíferos del Sistema Nacional de Información sobre Biodiversidad (SNIB), corte 2026-03-01,'' Comisión Nacional para el Conocimiento y Uso de la Biodiversidad, 2026. [Online]. Available: \url{http://www.snib.mx/ejemplares/mamiferos.20260301.sqlite.zip}
+\bibitem{nom059} SEMARNAT, ``NOM-059-SEMARNAT-2010, Protección ambiental -- Especies nativas de México de flora y fauna silvestres -- Categorías de riesgo,'' \textit{Diario Oficial de la Federación}, 2010 (Normative Annex III amended in 2019).
+\bibitem{iucn} IUCN, ``The IUCN Red List of Threatened Species,'' version 2025-1. [Online]. Available: \url{https://www.iucnredlist.org}
+\bibitem{naturalista} Fundación Carlos Slim, ``CONABIO, Fundación Carlos Slim and TELCEL launched the NaturaLista digital platform,'' Dec.\ 2, 2013. [Online]. Available: \url{https://carlosslim.com/responsabilidad_slim_naturalista_ing.html}
+\bibitem{knaflic} C.~N.~Knaflic, \textit{Storytelling with Data: A Data Visualization Guide for Business Professionals}. Hoboken, NJ: Wiley, 2015.
+\bibitem{segel} E.~Segel and J.~Heer, ``Narrative visualization: Telling stories with data,'' \textit{IEEE Trans.\ Vis.\ Comput.\ Graphics}, vol.~16, no.~6, pp.~1139--1148, 2010.
+\bibitem{shneiderman} B.~Shneiderman, ``The eyes have it: A task by data type taxonomy for information visualizations,'' in \textit{Proc.\ IEEE Symp.\ Visual Languages}, 1996, pp.~336--343.
+\bibitem{weaver} C.~Weaver, ``Cross-filtered views for multidimensional visual analysis,'' \textit{IEEE Trans.\ Vis.\ Comput.\ Graphics}, vol.~16, no.~2, pp.~192--204, 2010.
+\bibitem{dash} Plotly Technologies Inc., ``Dash documentation,'' 2026. [Online]. Available: \url{https://dash.plotly.com}
+\bibitem{render} Render, ``Deploy for Free,'' 2026. [Online]. Available: \url{https://render.com/docs/free}
+\end{thebibliography}
+
+\end{document}

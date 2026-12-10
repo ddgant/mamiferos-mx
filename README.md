@@ -52,7 +52,7 @@ src/callbacks.py       interacción y textos dinámicos
 src/theme.py           paleta, tipografías, plantilla Plotly
 assets/                CSS y fuentes auto-hospedadas
 tests/test_panel.py    pruebas
-docs/                  documentación ES/EN (PDF + LaTeX), diagramas UML, capturas, guía de presentación
+docs/                  documentación ES/EN (documentacion_es / documentacion_en, PDF + LaTeX), diagramas UML, capturas, guía de presentación
 notebooks/             Entrega_Mamiferos_MX.ipynb (proyecto completo + panel inline en Colab)
 ```
 
