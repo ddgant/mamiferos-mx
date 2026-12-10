@@ -79,7 +79,7 @@ El examen extemporáneo de la Unidad de Aprendizaje~2 pide un panel dinámico en
 El área de comunicación de la ciencia de CONABIO (cliente hipotético) prepara una campaña para el Día Internacional de la Diversidad Biológica llamada \emph{Mamíferos de noche}. Sus diagnósticos indican que los jóvenes comparten y recuerdan contenido sobre biodiversidad cuando les sorprende, pero rara vez entran a portales institucionales. El área encarga un panel web interactivo que se (i)~compartirá como enlace en redes sociales y (ii)~mostrará en un kiosko táctil en un museo de ciencias de Mérida, Yucatán. La acción asociada es NaturaLista, la plataforma de ciencia ciudadana que CONABIO lanzó en diciembre de 2013~\cite{naturalista}.
 
 \subsection{Planteamiento del problema}
-Dada la base de ejemplares de mamíferos del SNIB (un SQLite de 2.07~GB con 96 columnas, fuentes heterogéneas, dos sistemas de nombres taxonómicos y categorías de riesgo en texto libre), construir un panel en línea que, en menos de cinco minutos de exploración por parte de una persona no especialista, (i)~revele quiénes son realmente los mamíferos de México, (ii)~dónde se concentran su diversidad y su endemismo, (iii)~en qué difieren las evaluaciones de riesgo nacional y global, (iv)~qué especies están pobremente documentadas y (v)~cómo ha cambiado la forma en que las observamos; y que permita profundizar en cualquier combinación de esas dimensiones en lugar de consumir un conjunto fijo de gráficas.
+Dada la base de ejemplares de mamíferos del SNIB (un SQLite de 2.07~GB con 99 columnas, fuentes heterogéneas, dos sistemas de nombres taxonómicos y categorías de riesgo en texto libre), construir un panel en línea que, en menos de cinco minutos de exploración por parte de una persona no especialista, (i)~revele quiénes son realmente los mamíferos de México, (ii)~dónde se concentran su diversidad y su endemismo, (iii)~en qué difieren las evaluaciones de riesgo nacional y global, (iv)~qué especies están pobremente documentadas y (v)~cómo ha cambiado la forma en que las observamos; y que permita profundizar en cualquier combinación de esas dimensiones en lugar de consumir un conjunto fijo de gráficas.
 
 \subsection{Solución propuesta}
 \begin{enumerate}[leftmargin=*,itemsep=0pt]
@@ -110,7 +110,7 @@ El SNIB integra registros de ejemplares y observaciones provenientes de coleccio
 \begin{lstlisting}[caption={Contenido de \texttt{mamiferos.20260301.sqlite.zip} (373~MB comprimido).},label=lst:zip]
 mamiferos_20260301_sqlite.zip
   mamiferos.sqlite        2.07 GB, tabla 'mamiferos'
-                          (todos los registros, 96 columnas)
+                          (todos los registros, 99 columnas)
   mamiferosutm11..16.sqlite  mismos registros por zona UTM
   mamiferosca.sqlite      Centroamérica
   mamiferoseua.sqlite     Estados Unidos
@@ -307,7 +307,7 @@ La Tabla~\ref{tab:etl} lista cada paso, su regla y las filas que quedan; el ETL 
 \begin{table*}[!tp]\centering\caption{Pasos del ETL y número de registros resultante}\label{tab:etl}\footnotesize
 \begin{tabularx}{\textwidth}{>{\bfseries}P{0.55cm}P{3.2cm}LP{1.6cm}}\toprule
 No. & Paso & Regla y justificación & Filas \\\midrule
-1 & Extracción & Se leen 22 de 96 columnas de \texttt{mamiferos}. & 1\,000\,085 \\
+1 & Extracción & Se leen 22 de 99 columnas de \texttt{mamiferos}. & 1\,000\,085 \\
 2 & Alcance geográfico & \texttt{paismapa = MEXICO}: el público y la NOM-059 son nacionales. & 626\,675 \\
 3 & Quitar fósiles & \texttt{ejemplarfosil = SI} no es fauna viva. & 617\,216 \\
 4 & Especie válida & Primeras dos palabras de \texttt{especievalida}; las subespecies se agrupan en su especie (el público no las distingue). & 587\,906 \\
@@ -366,7 +366,7 @@ mamiferos-mx/
   src/theme.py         paleta, fuentes, plantilla Plotly
   assets/              style.css, fuentes propias
   tests/test_panel.py  matriz de pruebas TC-01..TC-15
-  notebooks/           ejecutar_en_colab.ipynb
+  notebooks/           Entrega_Mamiferos_MX.ipynb
   requirements.txt  Procfile  render.yaml
 \end{lstlisting}
 
@@ -380,7 +380,7 @@ El panel usa Dash~4.5.2 y Plotly~7.2.0~\cite{dash}. Cuatro callbacks implementan
 \caption{Interfaz. Arriba a la izquierda: portada (cuadro de cámara trampa). Arriba a la derecha: panel filtrado por \textit{Chiroptera} y Yucatán, con chips y ficha de campo. Abajo: capítulo~2 (mapa hexagonal) y capítulo~4 (zona de silencio).}\label{fig:capturas}\end{figure*}
 
 \subsection{Publicación}
-El repositorio incluye un blueprint de Render (\texttt{render.yaml}) y un \texttt{Procfile}: se construye con \texttt{pip install -r requirements.txt} y arranca con \texttt{gunicorn app:server --workers 1 --threads 8}. URL pública: \textcolor{red}{[COMPLETA: https://mamiferos-mx.onrender.com]}. En el plan gratuito el servicio se suspende tras 15 minutos sin tráfico y tarda cerca de un minuto en reactivarse~\cite{render}, por lo que conviene abrirlo antes de la presentación. Para demostraciones rápidas se incluye además un notebook de Google Colab que levanta el panel y genera una URL temporal mediante un túnel; esa URL sólo vive mientras la sesión de Colab esté activa, así que no sustituye a la URL permanente.
+El repositorio incluye un blueprint de Render (\texttt{render.yaml}) y un \texttt{Procfile}: se construye con \texttt{pip install -r requirements.txt} y arranca con \texttt{gunicorn app:server --workers 1 --threads 8}. URL pública: \textcolor{red}{[COMPLETA: https://mamiferos-mx.onrender.com]}. En el plan gratuito el servicio se suspende tras 15 minutos sin tráfico y tarda cerca de un minuto en reactivarse~\cite{render}, por lo que conviene abrirlo antes de la presentación. Además, el notebook de entrega \texttt{notebooks/Entrega\_Mamiferos\_MX.ipynb} reproduce todo el proyecto en Google Colab (descarga del SNIB, perfilado, ETL, hallazgos, vista previa de las gráficas, pruebas) y levanta el panel interactivo dentro del propio notebook. Opcionalmente genera una URL pública temporal mediante un túnel, que sólo vive mientras la sesión de Colab esté activa y por eso no sustituye a la URL permanente.
 
 %=====================================================================
 \section{Plan de pruebas y resultados}

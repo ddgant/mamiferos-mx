@@ -9,7 +9,7 @@ author: "Diego De Gante Pérez · 2309067@upy.edu.mx"
 | ¿Qué quieres hacer? | Dónde | ¿El link se puede compartir? | ¿Dura? |
 |---|---|---|---|
 | Probarlo y hacer la modificación en vivo | Tu computadora | No (sólo `localhost`) | Mientras lo tengas abierto |
-| Tener un link rápido para enseñarlo | Google Colab + túnel | Sí | Sólo mientras Colab esté abierto |
+| Correr todo el proyecto y ver el panel en el notebook | Google Colab (notebook de entrega) | Sí, con el túnel opcional | Sólo mientras Colab esté abierto |
 | **Entregarlo (lo que pide la rúbrica)** | **Render** (gratis) | **Sí** | **Sí, permanente** |
 
 Google Colab **no es un servicio de hosting**: es un cuaderno que se apaga cuando cierras la pestaña o cuando pasa un rato sin uso, y el link cambia cada vez. Sirve para enseñar el panel rápido, pero para la entrega en línea usa **Render** (sección 3). Es gratis y no necesitas saber de servidores.
@@ -53,20 +53,19 @@ Google Colab **no es un servicio de hosting**: es un cuaderno que se apaga cuand
 
 ---
 
-# 2. Correr el panel en Google Colab (link temporal)
+# 2. Correr el proyecto completo en Google Colab (notebook de entrega)
 
-Útil si no puedes instalar Python o quieres abrirlo en tu celular rápido.
+El notebook `notebooks/Entrega_Mamiferos_MX.ipynb` es **autocontenido**: no necesita el zip ni GitHub. Descarga los datos del SNIB, corre el perfilado y el ETL, muestra los hallazgos y las gráficas, levanta el panel **dentro del notebook** y corre las pruebas.
 
-1. Entra a <https://colab.research.google.com> > `Archivo > Subir cuaderno` > elige `notebooks/ejecutar_en_colab.ipynb` (viene en el zip).
-2. Ejecuta las celdas en orden con el botón de *Play* de cada celda:
-   - **Celda 1:** deja `REPO_URL = ""` y sube `mamiferos-mx.zip` cuando te lo pida. Si ya lo tienes en GitHub, pega la URL del repositorio y no tendrás que subir nada.
-   - **Celda 2:** instala Dash y Plotly (menos de un minuto).
-   - **Celda 3 (opcional):** corre las 15 pruebas.
-   - **Celda 4:** levanta el panel.
-   - **Celda 5:** imprime un link del tipo `https://algo-algo.trycloudflare.com`. **Ese link se puede compartir.**
-3. Cuando termines, ejecuta la última celda para apagarlo.
+1. Entra a <https://colab.research.google.com>, ve a `Archivo > Subir cuaderno` y elige `Entrega_Mamiferos_MX.ipynb`.
+2. Menú `Entorno de ejecución > Ejecutar todas`. Tarda entre 5 y 8 minutos, sobre todo por la descarga de 373 MB del SNIB.
+3. En la **sección 11** aparece el panel interactivo dentro del notebook. Desplázate dentro del recuadro y prueba los clics que se indican ahí.
+   - Para verlo en pantalla completa, cambia `MODO = "external"` en esa celda y vuelve a ejecutarla. Colab da un enlace que sólo funciona con tu sesión.
+4. **Link público temporal (opcional):** en la sección 13 cambia `CREAR_ENLACE = True` y ejecuta esa celda. Imprime un link `https://….trycloudflare.com` que puedes compartir.
 
-**Limitaciones:** el link deja de funcionar cuando se cierra o se desconecta la sesión de Colab, y es distinto cada vez. No lo pongas como URL de entrega.
+**Limitaciones:** el panel y el link sólo funcionan mientras la sesión de Colab esté abierta, y el link cambia cada vez. Para la URL permanente que pide la rúbrica usa Render (sección 3).
+
+**Si la descarga del SNIB falla:** descarga el zip a mano desde <http://www.snib.mx/ejemplares/mamiferos.20260301.sqlite.zip>, súbelo en el panel de archivos de Colab a `mamiferos/data/raw/` con el nombre `mamiferos.zip` y vuelve a ejecutar desde la sección 3.
 
 ---
 
@@ -122,6 +121,7 @@ git push -u origin main
 1. **El código:** link al repositorio de GitHub (o el zip).
 2. **El acceso en línea:** la URL de Render.
 3. **La documentación:** `docs/documentacion_es.pdf` (o la versión en inglés).
+4. **El notebook:** `notebooks/Entrega_Mamiferos_MX.ipynb`.
 
 ---
 
@@ -134,5 +134,6 @@ git push -u origin main
 | `Address already in use` / puerto ocupado | Ya hay otro panel corriendo. Ciérralo con `Ctrl + C` o usa otro puerto: en Windows `set PORT=8051` y luego `python app.py`; en macOS/Linux `PORT=8051 python app.py`. |
 | Render: *Build failed* | Revisa que `requirements.txt` y `app.py` estén en la **raíz** del repositorio, no dentro de otra carpeta. |
 | Render: la página tarda mucho | Está despertando del modo de reposo; espera alrededor de un minuto. |
-| Colab: no aparece el link | Vuelve a ejecutar la celda 5. Si sigue sin aparecer, revisa `/content/tunel.log`. |
+| Colab: no aparece el link | Vuelve a ejecutar la celda de la sección 13. Si sigue sin aparecer, revisa `/content/tunel.log`. |
+| Colab: el panel de la sección 11 sale en blanco | Espera unos segundos y vuelve a ejecutar esa celda, o usa `MODO = "external"`. |
 | Se ve sin estilos | Falta la carpeta `assets` en el repositorio; súbela completa. |

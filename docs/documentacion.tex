@@ -66,7 +66,7 @@ The extraordinary exam of Learning Unit~2 asks for a dynamic Dash panel that exp
 CONABIO's science-communication office (hypothetical client) is preparing a campaign for the International Day of Biological Diversity called \emph{Mamíferos de noche}. Its audits show that young adults share and remember biodiversity content when it surprises them, but rarely engage with institutional portals. The office commissions an interactive web panel that will be (i)~shared as a link on social networks, and (ii)~displayed on a touch kiosk in a science museum in M\'erida, Yucat\'an. The campaign's partner action is NaturaLista, the citizen-science platform CONABIO launched in December 2013~\cite{naturalista}.
 
 \subsection{Problem Statement}
-Given the SNIB mammal specimen database (a 2.07~GB SQLite file with 96 columns, heterogeneous sources, two taxonomic name systems and free-text risk categories), build an online panel that, in under five minutes of exploration by a non-specialist, (i)~reveals who the mammals of Mexico really are, (ii)~where their diversity and endemism concentrate, (iii)~how national and global risk assessments differ, (iv)~which species are poorly documented, and (v)~how the way we observe them has changed---and that lets the user drill into any combination of those dimensions rather than consuming a fixed set of charts.
+Given the SNIB mammal specimen database (a 2.07~GB SQLite file with 99 columns, heterogeneous sources, two taxonomic name systems and free-text risk categories), build an online panel that, in under five minutes of exploration by a non-specialist, (i)~reveals who the mammals of Mexico really are, (ii)~where their diversity and endemism concentrate, (iii)~how national and global risk assessments differ, (iv)~which species are poorly documented, and (v)~how the way we observe them has changed---and that lets the user drill into any combination of those dimensions rather than consuming a fixed set of charts.
 
 \subsection{Proposed Solution}
 \begin{enumerate}[leftmargin=*,itemsep=1pt]
@@ -96,7 +96,7 @@ The SNIB integrates specimen and observation records from national and foreign s
 \subsection{Dataset Structure}
 \begin{lstlisting}[caption={Contents of \texttt{mamiferos.20260301.sqlite.zip} (373~MB compressed).},label=lst:zip]
 mamiferos_20260301_sqlite.zip
-  mamiferos.sqlite          2.07 GB  all valid georeferenced records (table 'mamiferos', 96 cols)
+  mamiferos.sqlite          2.07 GB  all valid georeferenced records (table 'mamiferos', 99 cols)
   mamiferosutm11..16.sqlite          the same records split by UTM zone
   mamiferosca.sqlite / mamiferoseua.sqlite   Central America / USA
   mamiferoslicencia.csv              license and citation per source project
@@ -290,7 +290,7 @@ Table~\ref{tab:etl} lists every step, its rule and the rows that remain; the sam
 \begin{table}[H]\centering\caption{ETL steps and resulting record counts}\label{tab:etl}\small
 \begin{tabularx}{\linewidth}{>{\bfseries}p{0.5cm}p{3.6cm}Lr}\toprule
 No. & Step & Rule and rationale & Rows \\\midrule
-1 & Extract & 22 of 96 columns read from \texttt{mamiferos}. & 1,000,085 \\
+1 & Extract & 22 of 99 columns read from \texttt{mamiferos}. & 1,000,085 \\
 2 & Geographic scope & \texttt{paismapa = MEXICO}: the audience and the NOM-059 are national. & 626,675 \\
 3 & Remove fossils & \texttt{ejemplarfosil = SI} are not living fauna. & 617,216 \\
 4 & Valid species & First two words of \texttt{especievalida}; subspecies collapse into species (the audience does not distinguish them). & 587,906 \\
