@@ -6,6 +6,8 @@ Panel narrativo e interactivo en **Dash** sobre los mamíferos de México, const
 - **Historia:** 5 capítulos: ¿Quiénes son? → ¿Dónde viven? → ¿Cuáles están en riesgo? → Los que casi nadie ha visto → ¿Quién los está mirando? → Llamado a NaturaLista.
 - **Interactividad a nivel de datos:** un solo estado de filtros (`dcc.Store`) con *cross-filtering*. Cada clic (taxón, estado, celda de riesgo, origen, periodo) vuelve a consultar los datos de **todas** las vistas.
 
+Guía paso a paso (local, Google Colab y Render): **[GUIA_EJECUCION.md](GUIA_EJECUCION.md)**. Notebook de Colab: `notebooks/ejecutar_en_colab.ipynb`.
+
 ## Correr en local
 
 ```bash
@@ -48,7 +50,8 @@ src/callbacks.py       interacción y textos dinámicos
 src/theme.py           paleta, tipografías, plantilla Plotly
 assets/                CSS y fuentes auto-hospedadas
 tests/test_panel.py    pruebas
-docs/                  documentación (PDF + LaTeX), diagramas UML, capturas, guía de presentación
+docs/                  documentación ES/EN (PDF + LaTeX), diagramas UML, capturas, guía de presentación
+notebooks/             ejecutar_en_colab.ipynb (link público temporal)
 ```
 
 Datos: CONABIO (2026), SNIB, ejemplares de mamíferos, corte 2026-03-01. Licencias por proyecto en `mamiferoslicencia.csv` del zip original.

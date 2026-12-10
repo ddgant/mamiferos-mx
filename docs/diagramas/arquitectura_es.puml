@@ -1,0 +1,22 @@
+@startuml
+!include comun.iuml
+node "Fuera de línea (equipo del desarrollador)" {
+  database "SNIB mamiferos.sqlite\n(2.07 GB, 1,000,085 filas)" as RAW
+  component "etl/etl.py\n(pandas)" as ETL
+  artifact "data/processed/*.parquet\n(264 KB)" as PQ
+}
+cloud "GitHub" {
+  artifact "Repositorio\n(código + Parquet + assets)" as GH
+}
+node "Render (servicio web gratuito)" {
+  component "gunicorn\n(1 worker, 8 hilos)" as GU
+  component "Flask + Dash app\n(callbacks, modelo estrella en memoria)" as APP
+}
+actor "Visitante\n(navegador / kiosko)" as U
+RAW --> ETL : lee 22 columnas
+ETL --> PQ : modelo estrella
+PQ --> GH : git push
+GH --> GU : build y despliegue automático
+GU --> APP
+U --> APP : HTTPS (JSON callbacks)
+@enduml

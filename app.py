@@ -13,4 +13,4 @@ callbacks.registrar(app)
 server = app.server
 
 if __name__ == "__main__":
-    app.run(debug=os.environ.get("DEBUG", "0") == "1", host="0.0.0.0", port=int(os.environ.get("PORT", 8050)))
+    app.run(debug=os.environ.get("DEBUG", "0").strip() == "1", host="0.0.0.0", port=int(os.environ.get("PORT", "8050").strip()))

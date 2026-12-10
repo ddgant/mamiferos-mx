@@ -1,0 +1,33 @@
+@startuml
+!include comun.iuml
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+entity "fact_registros\n(92,986 filas)" as F {
+  sp_id : int16 <<FK>>
+  estado_id : int8 <<FK>>
+  anio : int16  (-1 = sin año)
+  origen : int8  (0..4)
+  paisaje : int8  (0..3)
+  --
+  n : int32  (conteo de registros)
+}
+entity "dim_especie\n(640 filas)" as E {
+  sp_id : int16 <<PK>>
+  --
+  especie, orden, familia, genero
+  nombre_comun, nombres_originarios
+  endemica : bool
+  nom059 : {'', Pr, A, P, E}
+  iucn : {LC, NT, VU, EN, CR, EX, DD, NE}
+  cites, prioritaria, ambiente
+}
+entity "dim_estado\n(33 filas)" as S {
+  estado_id : int8 <<PK>>
+  --
+  estado, abrev
+  fila, col  (posición en rejilla hexagonal)
+}
+E ||--o{ F
+S ||--o{ F
+@enduml

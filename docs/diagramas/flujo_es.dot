@@ -1,0 +1,30 @@
+digraph G {
+  graph [rankdir=TB, nodesep=0.35, ranksep=0.28, dpi=220, fontname="Helvetica"];
+  node [fontname="Helvetica", fontsize=10, shape=box, width=2.6];
+  edge [fontname="Helvetica", fontsize=9, arrowsize=0.7];
+  start [label="Inicio", shape=oval, width=1.2];
+  dl [label="Descargar zip del SNIB\n(mamiferos.20260301.sqlite.zip)"];
+  rd [label="Leer 22 columnas de la\ntabla 'mamiferos' (1,000,085 filas)"];
+  mx [label="Conservar paismapa = MEXICO\n(626,675)"];
+  fo [label="Quitar ejemplares fósiles\n(617,216)"];
+  sp [label="¿Especie válida a nivel binomial?", shape=diamond, width=3.3, height=0.9];
+  d1 [label="Descartar registro"];
+  ex [label="¿Exótica o no nativa sin marcar?", shape=diamond, width=3.3, height=0.9];
+  der [label="Derivar estado (33 = mares e islas), año,\norigen (5 clases), paisaje (4 clases)"];
+  dim [label="Construir dim_especie: reglas de moda/máximo\npara NOM-059, UICN, endemismo y nombres"];
+  agg [label="Agregar fact_registros\n(especie × estado × año × origen × paisaje)"];
+  chk [label="¿Σ n = registros nativos?", shape=diamond, width=3.0, height=0.8];
+  ab [label="Abortar ETL\n(AssertionError)"];
+  wr [label="Escribir Parquet + etl_log.json"];
+  stop [label="Fin", shape=oval, width=1.2];
+  start -> dl -> rd -> mx -> fo -> sp;
+  sp -> ex [label=" sí"];
+  sp -> d1 [label=" no"];
+  ex -> d1 [label=" sí"];
+  ex -> der [label=" no"];
+  der -> dim -> agg -> chk;
+  chk -> wr [label=" sí"];
+  chk -> ab [label=" no"];
+  wr -> stop; ab -> stop;
+  {rank=same; sp; d1}
+}
