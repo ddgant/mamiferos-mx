@@ -361,7 +361,7 @@ The panel uses Dash~4.5.2 and Plotly~7.2.0~\cite{dash}. Four callbacks implement
 \caption{Interface. Top left: hero (camera-trap frame). Top right: panel filtered by \textit{Chiroptera} and Yucat\'an, with chips and field card. Bottom: chapter~2 (hex map) and chapter~4 (zone of silence).}\label{fig:capturas}\end{figure}
 
 \subsection{Deployment}
-The repository includes a Render blueprint (\texttt{render.yaml}) and a \texttt{Procfile}: build \texttt{pip install -r requirements.txt}, start \texttt{gunicorn app:server --workers 1 --threads 8}. Public URL: \completa{https://mamiferos-mx.onrender.com}. On the free tier the service sleeps after inactivity; the first request after a pause can take $\sim$30--50~s, so the panel should be opened a minute before the presentation.
+The repository includes a Render blueprint (\texttt{render.yaml}) and a \texttt{Procfile}: build \texttt{pip install -r requirements.txt}, start \texttt{gunicorn app:server --workers 1 --threads 8}. Public URL: \url{https://mamiferos-mx-9irw.onrender.com}; code: \url{https://github.com/ddgant/mamiferos-mx}. On the free tier the service sleeps after inactivity; the first request after a pause can take $\sim$30--50~s, so the panel should be opened a minute before the presentation.
 
 %=====================================================================
 \section{Testing Plan and Results}

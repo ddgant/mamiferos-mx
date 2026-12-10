@@ -1,7 +1,7 @@
 # Guía de presentación (5 min + 5 min de preguntas)
 
 ## Antes de entrar
-- Abre la URL de Render **1–2 minutos antes** (el plan gratis tarda ~30–50 s en despertar).
+- Abre la URL de Render (https://mamiferos-mx-9irw.onrender.com) **1–2 minutos antes** (el plan gratis tarda ~30–50 s en despertar).
 - Ten abierto el repo en tu editor y una terminal con `python app.py` corriendo en local. Las modificaciones en vivo se hacen en local (recarga al guardar si corres con `DEBUG=1 python app.py`).
 - Pantalla en 100 % de zoom; arranca con "Ver todo México".
 

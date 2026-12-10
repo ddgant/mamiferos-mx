@@ -1,5 +1,7 @@
 # Cuando cae la noche · Mamíferos de México
 
+**Panel en línea:** <https://mamiferos-mx-9irw.onrender.com>
+
 Panel narrativo e interactivo en **Dash** sobre los mamíferos de México, construido con el corte 2026-03-01 de la base de ejemplares del **SNIB-CONABIO**.
 
 - **Público:** jóvenes de 18 a 29 años que no estudian biología (campaña hipotética de CONABIO + kiosko de museo).
